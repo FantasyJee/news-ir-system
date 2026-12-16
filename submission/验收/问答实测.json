@@ -1,0 +1,141 @@
+{
+  "service": "http://192.168.2.181:18080",
+  "tests": {
+    "单篇事实": {
+      "observed_at": "2026-12-15T15:24:47+08:00",
+      "mode": "single",
+      "reference_doc_ids": [
+        13543
+      ],
+      "question": "2027届全国普通高校毕业生的预计规模是多少？消息来自哪里？",
+      "answer": "2027届全国普通高校毕业生规模预计1299万人。该消息由中国教育部发布，由中新社北京11月19日电报道 [1]。",
+      "citations": [
+        1
+      ],
+      "ttft_ms": 264.59,
+      "elapsed_ms": 5036.0,
+      "references": [
+        {
+          "ref_index": 1,
+          "doc_id": 13543,
+          "title": "中国官方：2027届全国普通高校毕业生规模预计1299万人",
+          "source_name": "中新网",
+          "url": "https://www.chinanews.com.cn/edu/2026/11-19/10734900.shtml",
+          "published_at": "2026-11-19T20:54:31+08:00",
+          "excerpt": "中国官方：2027届全国普通高校毕业生规模预计1299万人\n中新社北京11月19日电 (记者 曾玥)记者19日从中国教育部获悉，2027届全国普通高校毕业生规模预计1299万人。\n当日，中央教育工作领导小组秘书组、教育部、人力资源和社会保障部、工业和信息化"
+        }
+      ],
+      "context_truncated": false,
+      "stream_delta_count": 36,
+      "same_session": false,
+      "page": "http://192.168.2.181:18080/article.html?id=13543"
+    },
+    "多篇对比": {
+      "observed_at": "2026-12-15T15:25:10+08:00",
+      "mode": "multi_rag",
+      "reference_doc_ids": [
+        13543,
+        29095
+      ],
+      "question": "全国普通高校毕业生预计规模和江西招聘会招聘需求分别是多少？请分两句说明并标注各自的报道编号。",
+      "answer": "全国普通高校毕业生预计规模为 1299 万人 [1]。江西 2027 届高校毕业生专场招聘会计划招聘 1.2 万余人 [2]。",
+      "citations": [
+        1,
+        2
+      ],
+      "ttft_ms": 261.64,
+      "elapsed_ms": 3965.79,
+      "references": [
+        {
+          "ref_index": 1,
+          "doc_id": 13543,
+          "title": "中国官方：2027届全国普通高校毕业生规模预计1299万人",
+          "source_name": "中新网",
+          "url": "https://www.chinanews.com.cn/edu/2026/11-19/10734900.shtml",
+          "published_at": "2026-11-19T20:54:31+08:00",
+          "excerpt": "中国官方：2027届全国普通高校毕业生规模预计1299万人\n中新社北京11月19日电 (记者 曾玥)记者19日从中国教育部获悉，2027届全国普通高校毕业生规模预计1299万人。\n当日，中央教育工作领导小组秘书组、教育部、人力资源和社会保障部、工业和信息化"
+        },
+        {
+          "ref_index": 2,
+          "doc_id": 29095,
+          "title": "江西举行2027届高校毕业生专场就业招聘会 计划招聘1.2万余人",
+          "source_name": "中新网",
+          "url": "https://www.chinanews.com.cn/sh/2026/10-23/10719968.shtml",
+          "published_at": "2026-10-23T19:28:48+08:00",
+          "excerpt": "中新网南昌10月23日电 (记者 刘力鑫)23日，江西省2027届高校毕业生综合类专场就业招聘会在南昌大学举行，两百多家企业招聘需求总人数达1.2万余人。据初步统计，本次招聘会已收到简历1.5万余份，初步达成就业意向900余人。\n记者在招聘会现场看到，众多"
+        }
+      ],
+      "context_truncated": false,
+      "stream_delta_count": 40,
+      "same_session": false,
+      "page": "http://192.168.2.181:18080/search.html?q=2027%E5%B1%8A+%E6%AF%95%E4%B8%9A%E7%94%9F&mode=keyword&page_size=20&sort=relevance&scorer=bm25f"
+    },
+    "单篇追问": {
+      "observed_at": "2026-12-15T15:25:21+08:00",
+      "mode": "single",
+      "reference_doc_ids": [
+        13543
+      ],
+      "question": "这次会议在哪里举行？请举出两项拓展就业岗位的具体措施。",
+      "answer": "会议在北京举行。拓展岗位的具体措施包括：支持重点区域提升就业承载力，助力重点产业吸纳就业；推动国有企业稳岗扩岗，促进中小企业就业吸纳 [1]。",
+      "citations": [
+        1
+      ],
+      "ttft_ms": 258.81,
+      "elapsed_ms": 3669.37,
+      "references": [
+        {
+          "ref_index": 1,
+          "doc_id": 13543,
+          "title": "中国官方：2027届全国普通高校毕业生规模预计1299万人",
+          "source_name": "中新网",
+          "url": "https://www.chinanews.com.cn/edu/2026/11-19/10734900.shtml",
+          "published_at": "2026-11-19T20:54:31+08:00",
+          "excerpt": "二是拿出拓岗“关键招”，挖潜更多岗位资源促就业，支持重点区域提升就业承载力，助力重点产业更多吸纳就业，拓展先进制造业和现代服务业就业空间，推动国有企业稳岗扩岗，促进中小企业就业吸纳，支持鼓励创业带动就业。三是抓实服务“着力点”，推动服务提质升级促就业，有力"
+        }
+      ],
+      "context_truncated": false,
+      "stream_delta_count": 37,
+      "same_session": true,
+      "page": "http://192.168.2.181:18080/article.html?id=13543"
+    },
+    "信息未提及": {
+      "observed_at": "2026-12-15T15:25:26+08:00",
+      "mode": "single",
+      "reference_doc_ids": [
+        13543
+      ],
+      "question": "报道是否列出了这些毕业生的平均起薪？",
+      "answer": "该篇新闻未提及相关信息。",
+      "citations": [],
+      "ttft_ms": 258.85,
+      "elapsed_ms": 998.22,
+      "references": [
+        {
+          "ref_index": 1,
+          "doc_id": 13543,
+          "title": "中国官方：2027届全国普通高校毕业生规模预计1299万人",
+          "source_name": "中新网",
+          "url": "https://www.chinanews.com.cn/edu/2026/11-19/10734900.shtml",
+          "published_at": "2026-11-19T20:54:31+08:00",
+          "excerpt": "中国官方：2027届全国普通高校毕业生规模预计1299万人\n中新社北京11月19日电 (记者 曾玥)记者19日从中国教育部获悉，2027届全国普通高校毕业生规模预计1299万人。\n当日，中央教育工作领导小组秘书组、教育部、人力资源和社会保障部、工业和信息化"
+        }
+      ],
+      "context_truncated": false,
+      "stream_delta_count": 8,
+      "same_session": true,
+      "page": "http://192.168.2.181:18080/article.html?id=13543"
+    }
+  },
+  "errors": [
+    {
+      "phase": "模型预热完成前的首次网页请求",
+      "reference_doc_ids": [
+        13543
+      ],
+      "code": "LLM_ERROR",
+      "outcome": "服务预热后重新发起请求，下面的四个成功样例按服务端 SSE done 事件计时。"
+    }
+  ],
+  "measurement": "2026-12-15，真实浏览器访问内网服务。ttft_ms、elapsed_ms 取自 SSE done 事件，未含浏览器加载、网络传输、模型预热时间和首次失败。未对答案正文做改写。"
+}

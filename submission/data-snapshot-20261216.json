@@ -1,0 +1,197 @@
+{
+  "snapshot_date": "2026-12-16",
+  "created_at_utc": "2026-12-16T05:22:11.410470+00:00",
+  "index_version": "v_20261216_073135",
+  "articles": 32299,
+  "social_articles": 5230,
+  "source_counts": {
+    "中新网": 19264,
+    "央视网": 2678,
+    "新浪新闻": 4176,
+    "澎湃新闻": 4544,
+    "网易新闻": 1637
+  },
+  "embedding_model": "BAAI/bge-small-zh-v1.5",
+  "embedding_dimensions": 512,
+  "model_revision": "46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59",
+  "database_quick_check": "ok",
+  "database_index_vector_ids_match": true,
+  "excluded_user_history_rows": {
+    "qa_messages": 0,
+    "qa_sessions": 0,
+    "query_logs": 0
+  },
+  "notes": [
+    "历史问答会话和搜索记录已从导出副本清空，线上数据库不变。",
+    "保留本次索引记录的热度快照；清空本地交互计数后未重新计算热度。",
+    "data/eval 是旧基线的历史评测，不能当作本次更新语料的重新评分。",
+    "包含中文语义检索模型缓存，不含 Qwen 大模型权重或 API 密钥。"
+  ],
+  "files": [
+    {
+      "path": "data/eval/benchmark_result.json",
+      "bytes": 45871,
+      "sha256": "ac98d20c9b554b606713276b63ada8a63b2485009f43b54663e7172b3cfa3f20"
+    },
+    {
+      "path": "data/eval/pool_template.json",
+      "bytes": 120735,
+      "sha256": "78c55bbde6c68d2d98e3a62ecad7ea92dfcb5f7e8b89afbdfae75ec5a2cbd8d8"
+    },
+    {
+      "path": "data/eval/qa_samples.json",
+      "bytes": 27864,
+      "sha256": "7c40947e4e3b60f28ee30195d2577ba104ec093779454c518422e5aa3568580a"
+    },
+    {
+      "path": "data/eval/qrels.json",
+      "bytes": 5233,
+      "sha256": "dd1f308459a787b29e07381f8c5ea63eb2d9ab87cfc8eb3cc55bfbddc7bdd758"
+    },
+    {
+      "path": "data/eval/queries.json",
+      "bytes": 2667,
+      "sha256": "0e2683b51157f0d4d336c382dcadb361bbae926af09b50860553a4f5187bd7fe"
+    },
+    {
+      "path": "data/eval/report.md",
+      "bytes": 4727,
+      "sha256": "9218628d44fb50d9a486b3d85bdc00124d651c85675625f10c5472046e327b2a"
+    },
+    {
+      "path": "data/index/CURRENT",
+      "bytes": 18,
+      "sha256": "9df29b3a4964b5006eafd7288000f1b54145e1bbcd1342976531bab1c1cb000e"
+    },
+    {
+      "path": "data/index/v_20261216_073135/bigram_index.bin",
+      "bytes": 8873544,
+      "sha256": "6d779603a7bf64cd889fffcf9ebdce01f71312bac594ddf95d87fa6ecbcc4da6"
+    },
+    {
+      "path": "data/index/v_20261216_073135/champions.bin",
+      "bytes": 5366000,
+      "sha256": "2ff4b204f599b69d963f0d67ed78dbbe539f0bcdcb5230ccfced6b1abf576eab"
+    },
+    {
+      "path": "data/index/v_20261216_073135/doc_stats.bin",
+      "bytes": 1356574,
+      "sha256": "aa72db4ddbaf6f6dd676961b3a865ac17c95408b0244f2c673e9734860bc9c40"
+    },
+    {
+      "path": "data/index/v_20261216_073135/embed_doc_ids.npy",
+      "bytes": 258520,
+      "sha256": "8561b723a6957660bbad798099895f8109d8551056dede0415764f6c628ab150"
+    },
+    {
+      "path": "data/index/v_20261216_073135/embeddings.npy",
+      "bytes": 66148480,
+      "sha256": "92edebfca23e4ae947a7a74739f7324738e9f8804f83c03896b4672d656ea9a9"
+    },
+    {
+      "path": "data/index/v_20261216_073135/lexicon.bin",
+      "bytes": 18069308,
+      "sha256": "0a0ec6e4d3ab2f52b3b2e664f9dd7970bf01ab89a66c92062dcf542375001ca5"
+    },
+    {
+      "path": "data/index/v_20261216_073135/lexicon_terms.txt",
+      "bytes": 2739871,
+      "sha256": "1fbb88e93fdf7a1ca6d4f3ac3f57f5786e1c2e3dd9e1c8caf0c192d3a729a47e"
+    },
+    {
+      "path": "data/index/v_20261216_073135/manifest.json",
+      "bytes": 1075,
+      "sha256": "ebef3aee74270d8fc2e3e0c0c6bc278276de8332d2c514ce9d857cdd4dba0072"
+    },
+    {
+      "path": "data/index/v_20261216_073135/permuterm.bin",
+      "bytes": 30518613,
+      "sha256": "7987d584f7c8a6cb07d77520646d464b7ec6bc41052c435a1dff08a72fe6628d"
+    },
+    {
+      "path": "data/index/v_20261216_073135/phrase_terms.json",
+      "bytes": 37535,
+      "sha256": "f4c5d8630775e7a15a403ad8d4efb562f949002b2789699f91731b169bcafcc3"
+    },
+    {
+      "path": "data/index/v_20261216_073135/phrase_vectors.npy",
+      "bytes": 6144128,
+      "sha256": "1f8bd8d3e87937b1041afb67fdc08bf73f6860ae539d521491852c9eaae78dd0"
+    },
+    {
+      "path": "data/index/v_20261216_073135/positions.vb",
+      "bytes": 49999065,
+      "sha256": "b882f0ad1e144e060dddac807526ed1ddeb447855b153f6155ed0060e89c0cee"
+    },
+    {
+      "path": "data/index/v_20261216_073135/postings.vb",
+      "bytes": 27799668,
+      "sha256": "b2d5d0ffa74269ad15d9d76708e19cef07fb54eeefe5d2ad179a4df05ca2cdf1"
+    },
+    {
+      "path": "data/index/v_20261216_073135/suggest_trie.bin",
+      "bytes": 4755876,
+      "sha256": "3bab3b36de20052a74ef1644b8195508a32d2883ab903832022154050c0fd088"
+    },
+    {
+      "path": "data/index/v_20261216_073135/wildcard_terms.json",
+      "bytes": 3707870,
+      "sha256": "6ceedf142cdde9d2f096474511efa9c372db362faef7d286f4e56959bc9b4712"
+    },
+    {
+      "path": "data/models/fastembed/models--Qdrant--bge-small-zh-v1.5/refs/main",
+      "bytes": 40,
+      "sha256": "d96bbba2e83389b41a9df058631daa5a8b6f3fcb4444a1a8a4acfd063636f3db"
+    },
+    {
+      "path": "data/models/fastembed/models--Qdrant--bge-small-zh-v1.5/snapshots/46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59/config.json",
+      "bytes": 739,
+      "sha256": "9088751d39abbf86ec3d19ffca92ad62ad19075f7e59712e6c71217fa125d1d3"
+    },
+    {
+      "path": "data/models/fastembed/models--Qdrant--bge-small-zh-v1.5/snapshots/46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59/model_optimized.onnx",
+      "bytes": 94781076,
+      "sha256": "1294ea4b6331115a353d81f96b85e8c8d7fdcc284453d5b2fab5b016230aad38"
+    },
+    {
+      "path": "data/models/fastembed/models--Qdrant--bge-small-zh-v1.5/snapshots/46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59/special_tokens_map.json",
+      "bytes": 125,
+      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3"
+    },
+    {
+      "path": "data/models/fastembed/models--Qdrant--bge-small-zh-v1.5/snapshots/46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59/tokenizer.json",
+      "bytes": 439125,
+      "sha256": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26"
+    },
+    {
+      "path": "data/models/fastembed/models--Qdrant--bge-small-zh-v1.5/snapshots/46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59/tokenizer_config.json",
+      "bytes": 367,
+      "sha256": "e6f3b96db926a37d4039995fbf5ad17de158dfb8f6343d607e4dbaad18d75f5a"
+    },
+    {
+      "path": "data/news.db",
+      "bytes": 146829312,
+      "sha256": "b88a2aa3ab64453022f2a56ae9e169b076d91ceda899fae6f7036430107d0534"
+    }
+  ],
+  "package": {
+    "status": "passed",
+    "filename": "news-ir-data-20261216.zip",
+    "bytes": 245576924,
+    "sha256": "c8037bd613861ba65f0a8b841d1748cead887ab58072334ce564360847dbc24a",
+    "index_version": "v_20261216_073135",
+    "articles": 32299,
+    "data_files": 30
+  },
+  "offline_verification": {
+    "status": "passed",
+    "time": 1797398675.3857775,
+    "articles": 32299,
+    "index_version": "v_20261216_073135",
+    "keyword_wildcard_semantic_suggest_hot_similar_sort": "passed",
+    "hf_hub_offline": true,
+    "new_qa_requests": 0,
+    "gpu_used": false
+  },
+  "materials_source_date": "2026-12-15"
+}

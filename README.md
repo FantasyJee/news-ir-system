@@ -1,5 +1,11 @@
 # 中文新闻信息检索系统
 
+## 完整提交材料与最新数据
+
+[课程提交材料索引](submission/README.md)提供正式设计文档（Word/PDF）、12 页汇报 PPT、程序源码和配套数据包入口。2026 年 12 月 16 日数据快照共 32,299 篇新闻，索引版本 `v_20261216_073135`，完整语料、索引及中文语义模型缓存通过 [GitHub Release](https://github.com/FantasyJee/news-ir-system/releases/tag/submission-20261216) 下载。正式文档和 PPT 保留服务器上的 12 月 15 日原件，其中历史数字对应当时版本。
+
+克隆仓库后，将 Release 中的 `news-ir-data-20261216.zip` 解压到仓库根目录形成 `data/`，再安装依赖并启动。真实密钥和用户搜索、问答历史不包含在交付包中。
+
 ## 2026 年 12 月 15 日课程演示版
 
 [演示与部署说明](deploy/README.md) · [检索对照实验](docs/search-optimization-20261215/README.md)
