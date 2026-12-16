@@ -1,0 +1,16 @@
+[Unit]
+Description=Collect and verify five news feeds for the course search engine
+After=network-online.target news-ir-course.service
+Wants=news-ir-course.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/server/TY-storage88-data1/TY/course-news-ir-20261214/ir-master
+Environment=IR_DATA_DIR=/dev/shm/course-news-ir-20261214/data PYTHONPATH=/home/server/TY-storage88-data1/TY/course-news-ir-20261214/ir-master/src TMPDIR=/dev/shm/course-news-ir-20261214 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 TOKENIZERS_PARALLELISM=false HF_HUB_OFFLINE=1 CUDA_VISIBLE_DEVICES= PYTHONUNBUFFERED=1
+ExecStart=/home/server/TY-storage88-data1/TY/course-news-ir-20261214/ir-master/.venv/bin/python /home/server/TY-storage88-data1/TY/course-news-ir-20261214/ir-master/deploy/update_news.py
+UMask=0077
+Nice=10
+CPUQuota=400%
+TimeoutStartSec=100min
+StandardOutput=append:/home/server/TY-storage88-data1/TY/course-news-ir-20261214/logs/update.log
+StandardError=inherit

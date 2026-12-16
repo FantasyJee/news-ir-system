@@ -1,0 +1,12 @@
+[Unit]
+Description=Refresh news twice daily in Shanghai time
+
+[Timer]
+OnCalendar=*-*-* 07:30:00 Asia/Shanghai
+OnCalendar=*-*-* 19:30:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=news-ir-update.service
+
+[Install]
+WantedBy=timers.target

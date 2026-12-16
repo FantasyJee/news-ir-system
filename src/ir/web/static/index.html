@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%229%22%20fill%3D%22%23c53c2f%22/%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2210%22%20r%3D%224%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M7%2020Q13%2013%2021%2016T33%2015M7%2025Q13%2018%2021%2021T33%2020M7%2030Q13%2023%2021%2026T33%2025%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+  <title>观澜新闻 · 中文新闻信息检索系统</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('news-theme')==='night'?'night':'day'}catch(e){}</script>
+  <link rel="stylesheet" href="/static/css/app.css?v=261215b">
+  <link rel="stylesheet" href="/static/css/index.css?v=261215b">
+</head>
+<body class="page-index">
+  <a href="#main" class="skip-link">跳到主要内容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="观澜新闻首页"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true" fill="none">
+<rect width="40" height="40" rx="9" fill="currentColor"/>
+<g stroke="#fff9ea" stroke-width="2.6" stroke-linecap="round">
+<path d="M6.8 20c5-5.8 9.6-6.6 14.9-3.9S29 19 33.5 15"/>
+<path d="M6.8 25c5-5.8 9.6-6.6 14.9-3.9S29 24 33.5 20"/>
+<path d="M6.8 30c5-5.8 9.6-6.6 14.9-3.9S29 29 33.5 25"/></g><circle cx="25" cy="10.3" r="3.7" fill="#fff9ea"/></svg><span>观澜新闻</span></a>
+      <nav class="nav" aria-label="主导航"><a href="/" class="active" aria-current="page">首页</a><a href="/search.html" >新闻搜索</a><a href="/status.html" >系统状态</a></nav>
+      <div class="utilities">
+        <span class="edition" data-icon="date"><span id="today"></span></span>
+        <button type="button" class="utility" id="saved-open" data-icon="bookmark" aria-haspopup="dialog" aria-label="打开收藏夹"><span>收藏夹</span><small id="saved-count"></small></button>
+        <button type="button" class="icon-btn" id="theme" aria-label="切换日间或夜间模式"></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div id="landscape" aria-hidden="true"></div>
+      <div class="container">
+        <div class="hero-content">
+          <div class="hero-title"><h1>新闻检索</h1><span id="coverage"></span></div>
+          <form class="search-form home-form" id="home-search-form" role="search">
+      <div class="mode-switch" id="home-mode" role="radiogroup" aria-label="检索模式">
+        <button type="button" class="mode-btn active" data-mode="keyword" role="radio" aria-checked="true">关键词</button>
+        <button type="button" class="mode-btn" data-mode="wildcard" role="radio" tabindex="-1" aria-checked="false">通配符</button>
+        <button type="button" class="mode-btn" data-mode="semantic" role="radio" tabindex="-1" aria-checked="false">语义检索</button>
+      </div>
+      <div class="search-line">
+        <span class="magnify" data-icon="search"></span>
+        <input id="home-q" aria-label="搜索新闻" type="search" class="search-input" placeholder="输入关键词，查找新闻报道" autocomplete="off">
+        <button type="submit" class="btn btn-primary submit-query">搜索</button>
+      </div>
+    </form>
+          <div class="quick-row"><span>试试搜索</span><div id="hot-chips" aria-label="检索示例"></div></div>
+        </div>
+      </div>
+    </section>
+    <div class="container home-sections">
+      <section class="ranking" aria-labelledby="ranking-title">
+        <div class="section-head">
+          <h2 id="ranking-title"><span class="section-emblem" data-icon="hot"></span>社会热点</h2>
+          <span class="note" id="baseline-note"></span>
+          <button type="button" class="text-button" data-icon="refresh" id="refresh-hot">刷新</button>
+        </div>
+        <div class="hot-list" id="hot-list" aria-live="polite">
+          <div class="loading"><span class="spinner"></span>正在加载热点新闻…</div>
+        </div>
+        <button type="button" class="more-hot" id="more-hot" aria-expanded="false">查看更多热点</button>
+      </section>
+      <aside class="source-column">
+        <section class="source-box">
+          <div class="section-head"><h2>收录媒体</h2><a href="/status.html">查看详情<span data-icon="arrow"></span></a></div>
+          <div id="source-list"><div class="loading"><span class="spinner"></span>加载媒体…</div></div>
+        </section>
+        <section class="reading-history" hidden>
+          <div class="section-head"><h2>最近阅读</h2><button class="text-button" id="clear-recents" type="button">清除</button></div>
+          <div id="recents"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="container">
+    <span>观澜新闻<span class="foot-divider">/</span>中文新闻信息检索系统</span>
+    <a href="/status.html">采集与索引状态<span data-icon="arrow"></span></a>
+  </div></footer>
+  <dialog id="saved-drawer" aria-labelledby="drawer-label">
+    <div class="drawer-title"><h2 id="drawer-label">收藏夹</h2><button type="button" aria-label="关闭收藏夹" class="icon-btn drawer-close" data-icon="close"></button></div>
+    <p class="muted small">仅保存在当前浏览器中</p>
+    <div class="saved-list"></div>
+  </dialog>
+  <div id="feedback" role="status"></div>
+  <button type="button" class="icon-btn" id="to-top" aria-label="返回顶部" data-icon="up" hidden></button>
+  <script src="/static/js/api.js?v=261215b"></script>
+  <script src="/static/js/ui.js?v=261215b"></script>
+  <script src="/static/js/autocomplete.js?v=261215b"></script>
+  <script src="/static/js/landscape.js?v=261215b"></script>
+  <script src="/static/js/home.js?v=261215b"></script>
+</body>
+</html>

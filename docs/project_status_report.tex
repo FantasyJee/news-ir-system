@@ -1,0 +1,560 @@
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{framed}
+\usepackage{xurl}
+
+\sloppy
+
+\definecolor{primary}{HTML}{1D4ED8}
+\definecolor{accent}{HTML}{0F766E}
+\definecolor{muted}{HTML}{475569}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{codeborder}{HTML}{CBD5E1}
+\definecolor{shadecolor}{HTML}{F1F5F9}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=primary,
+  citecolor=accent,
+  pdftitle={中文新闻信息检索系统：当前项目现状与二次开发交接报告},
+  pdfauthor={信息检索课程大作业项目组}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted} 中文新闻信息检索系统 · 当前项目现状与二次开发交接报告}
+\fancyhead[R]{\small\color{muted} 2026-12-10}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}{\Large\bfseries\color{primary}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{black}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{accent}}{\thesubsubsection}{0.5em}{}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeborder},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=0.8em,
+  xrightmargin=0.8em,
+  aboveskip=0.8em,
+  belowskip=0.8em
+}
+
+\setlist[itemize]{itemsep=0.25em,topsep=0.35em}
+\setlist[enumerate]{itemsep=0.25em,topsep=0.35em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% ========================= 标题区 =========================
+\begin{titlepage}
+  \centering
+  \vspace*{2.2cm}
+  {\Huge\bfseries\color{primary} 中文新闻信息检索系统\par}
+  \vspace{0.6cm}
+  {\LARGE\bfseries 当前项目现状、技术实现与二次开发交接报告\par}
+  \vspace{0.8cm}
+  {\large\color{muted} 面向项目组同学的协作指南（含 Spec Kit 使用说明与加分项扩展路径）\par}
+  \vspace{2.2cm}
+
+  \begin{shaded}
+    \centering
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabular}{rl}
+      \textbf{当前分支 / 特性：} & \texttt{master} / \texttt{001-news-ir-system}（基础版已收敛） \\
+      \textbf{报告日期：} & 2026 年 12 月 10 日 \\
+      \textbf{运行环境：} & Python $\ge$ 3.14、\texttt{uv}、单机跨平台（Linux / macOS / Windows） \\
+      \textbf{当前语料规模：} & 5 个中文新闻站点、去重有效新闻 \textbf{30,811 篇}（社会新闻 5,129 篇） \\
+      \textbf{索引与模型：} & 活跃快照 \texttt{v\_20261210\_132611}（压缩比 3.234$\times$）、离线 BGE 向量已固化 \\
+      \textbf{质量与测试：} & 119 项自动化测试全绿；34 组查询 P@5 = \textbf{97.06\%}；20 篇问答准确率 \textbf{100\%} \\
+    \end{tabular}
+  \end{shaded}
+
+  \vfill
+  {\small\color{muted} 配套文档：\texttt{README.md}、\texttt{.specify/memory/constitution.md}、\texttt{specs/001-news-ir-system/}、\texttt{data/eval/report.md}\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ========================= 第一章 =========================
+\section{项目概述与当前进展现状}
+
+本报告面向需要在本仓库基础上继续修改、调优或开发创新加分项的同学，系统说明当前中文新闻信息检索系统的\textbf{完成现状}、\textbf{技术选型与自研算法}、\textbf{代码模块地图}、\textbf{量化自测数据}、\textbf{Spec Kit（\texttt{specs/}）协作规范}以及\textbf{二次开发接入路径}。
+
+\subsection{作业要求达成总览}
+
+本项目严格围绕《作业要求.pptx》（功能 60 分、性能 20 分、材料 10 分、界面 10 分、创新加分最多 10 分，总分上限 100 分）推进。截至 2026 年 12 月 10 日，基础版 \texttt{001-news-ir-system} 已完成全部 113 项实施与收敛任务（\texttt{T001}--\texttt{T113}），通过 5 轮 \texttt{/speckit-converge} 收敛检查并达到零缺口状态。各必选要求达成情况见表~\ref{tab:req-status}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{作业 1--8 项必选功能与加分预留当前达成状态}
+  \label{tab:req-status}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\textwidth}{>{\bfseries}l Y c}
+    \toprule
+    作业条目 & 当前实现与实测结果 & 状态 \\
+    \midrule
+    要求 1：多站采集与一日内更新 & 默认 5 站（中新网、澎湃、新浪、央视、网易），去重有效 \textbf{30,811 篇}，字段完整率 100\%，发布时间有效率 \textbf{99.44\%}；增量更新实测 \textbf{132 秒}，支持跨平台互斥锁与断点续建 & 已达标 \\
+    要求 2：关键词 / 通配符 / 语义检索 & 课程自研倒排（软合取 / 显式布尔 / 双引号短语）、轮排 + 2-gram + 跨分词边界受限校验通配符、本地离线 BGE 语义检索（可配阈值 + Top-200） & 已达标 \\
+    要求 3：相关度 / 时间 / 热度排序 & 域加权 BM25F（附 VSM 基线对照）、发布时间倒序、五维自主热度降序；全维度确定性二级决胜，支持前 1,000 条翻页 & 已达标 \\
+    要求 4：补齐 / 相关搜索 / 摘要高亮 & Trie 前缀树 + 内存热词实时补齐（P95 0.08 ms）；PRF + 语义近邻 + 热点两级兜底相关搜索（稳定 5--8 词）；防 XSS 120--180 字标题/正文双高亮摘要 & 已达标 \\
+    要求 5：每条结果查找相似新闻 & 搜索结果页原位折叠面板 + 详情页底部平铺；0.80 向量 + 0.20 标题重叠综合分（阈值 0.50），分差 0.05 内优先不同来源 & 已达标 \\
+    要求 6：首页最热社会新闻 & 严禁抓取原站热榜；五维自主热度 + 单遍事件聚类去重 + 原站社会类频道直通 + 联网/离线双时间基准保活；Top-20 有效社会新闻占比 100\% & 已达标 \\
+    要求 7：单篇新闻大模型问答 & OpenAI 兼容 SSE 流式多轮问答；10,000 字智能分段抽取、服务端权威 8 轮历史、停止生成不污染上下文、超时保护与首屏配置检测；20 篇人工核验准确率与拒答率均 100\% & 已达标 \\
+    要求 8：百度风格界面 & 零构建链轻量原生 4 页面（首页、结果页、详情页、状态页），适配 $1280\times 720$ 投影无横向滚动、吸顶搜索栏、完整键盘导航与外链安全属性 & 已达标 \\
+    创新加分项预留 & 统一 \texttt{SearchResultItem} / \texttt{ReferenceDocument} 模型、后端四项真实筛选、\texttt{ENABLE\_MULTI\_DOC\_QA} 开关、结果页顶部默认隐藏 AI 综合回答槽位 & 已预留 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{接手前需要知道的关键事实}
+
+\begin{enumerate}
+  \item \textbf{无需从零爬数据}：当前本地 \texttt{data/} 目录已经包含完整的 30,811 篇真实语料（\texttt{data/news.db}）、版本化索引快照（\texttt{data/index/v\_20261210\_132611/}）、离线句向量模型（\texttt{data/models/fastembed/}）和全套量化评测结果（\texttt{data/eval/}）。
+  \item \textbf{离线开箱即用}：即使在无外网、未配置 \texttt{LLM\_API\_KEY} 的环境下，执行 \texttt{HF\_HUB\_OFFLINE=1 uv run ir serve} 即可完整运行除大模型问答外的全部检索、热点社会新闻、相似新闻与状态监控功能。
+  \item \textbf{严禁提交 \texttt{data/} 与 \texttt{.env}}：\texttt{.gitignore} 已忽略 \texttt{data/} 与 \texttt{.env}；修改代码前请勿强制把大体积语料、模型或个人 API 密钥提交进 Git。
+\end{enumerate}
+
+% ========================= 第二章 =========================
+\section{系统架构与技术选型（用了什么）}
+
+\subsection{总体架构与数据流}
+
+遵循项目宪章原则 II（按需工程化、禁止过度设计），本系统采用\textbf{单仓库、单进程、零外部服务运维}架构：不引入 Elasticsearch、独立向量数据库、Redis/Celery 消息队列或独立 Node 前端构建链。核心数据流如下：
+
+\begin{lstlisting}
+[5 个中文新闻站点]
+    |  httpx 异步礼貌抓取（并发 4、间隔 >=0.3s、15s 超时、20 连败熔断）
+    v
+[解析与两级去重]  beautifulsoup4/lxml + trafilatura 兜底 + URL 规范化 + 同站 30 天 SimHash
+    |  写入（受跨平台 filelock 排他锁保护）
+    v
+[SQLite WAL 主库: data/news.db]  articles / event_clusters / news_sources / ingestion_runs / qa_*
+    |  BSBI 分块构建 / 主辅增量合并 + BGE 向量编码 + 单遍事件聚类与五维热度
+    v
+[不可变版本索引快照: data/index/v_YYYYMMDD_HHMMSS/]
+    |-- postings.vb / positions.vb / lexicon / champions.bin   (Gap + VB 压缩与跳表)
+    |-- permuterm.bin / bigram_index.bin / suggest_trie.bin    (通配符与自动补齐)
+    |-- embeddings.npy / embed_doc_ids.npy / phrase_vectors    (512 维归一化向量)
+    |-- doc_stats.bin / manifest.json                          (文档长度、热度与筛选元数据)
+    |  经 CURRENT.tmp + os.replace() 原子切换 + 本机回环 POST /api/v1/admin/reload-index 热重载
+    v
+[FastAPI + Uvicorn 单进程服务]
+    |-- REST & SSE API (/api/v1/*)  <--->  [OpenAI 兼容大模型接口（仅问答需要）]
+    |-- 原生 HTML5 / CSS3 / ES6 静态托管（index / search / article / status 四页面）
+\end{lstlisting}
+
+\subsection{开源组件清单}
+
+项目合理选用成熟开源软件承担底层通用能力，将开发精力聚焦在信息检索核心算法与业务逻辑上。表~\ref{tab:oss-list} 可直接复用于最终《设计文档》的“开源软件说明”章节。
+
+{\small
+\begin{longtable}{>{\ttfamily}l l p{6.2cm}}
+  \caption{项目使用的开源组件与工具清单} \label{tab:oss-list} \\
+  \toprule
+  \normalfont\textbf{组件名称} & \textbf{版本 / 角色} & \textbf{在本项目中的具体用途与选型理由} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \normalfont\textbf{组件名称} & \textbf{版本 / 角色} & \textbf{在本项目中的具体用途与选型理由} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Python / uv & $\ge$3.14 / 包管理 & 通过 \texttt{pyproject.toml} 与 \texttt{uv.lock} 快速复现一致的虚拟环境与 CLI 入口 \\
+  httpx & $\ge$0.28 / HTTP 客户端 & 异步连接池、超时、指数退避重试，支撑 5 站并发采集与公开互动计数补全 \\
+  beautifulsoup4 + lxml & $\ge$4.12 / HTML 解析 & 精准解析各站点标题、正文、原始发布时间、频道标签与基础互动数据 \\
+  trafilatura & $\ge$2.0 / 正文兜底 & 目标站点局部改版时自动抽取纯净正文，保障正文完整率 100\% \\
+  jieba3 & $\ge$0.1 / 中文分词 & 原生兼容 Python 3.14（无 \texttt{pkg\_resources} 依赖），配合精简停用词表分词 \\
+  numpy & $\ge$2.1 / 矩阵计算 & 持久化 512 维 \texttt{float32} 归一化矩阵，实现精确余弦相似度与事件聚类 \\
+  fastembed & $\ge$0.5 / 向量推理 & 基于 \texttt{onnxruntime} 纯 CPU 推理，无需 PyTorch，支持本地离线缓存加载 \\
+  BAAI/bge-small-zh-v1.5 & 512 维 / 开源模型 & 智源研究院开源中文句向量模型（MIT 协议，约 90 MB），固化于 \texttt{data/models/fastembed/} \\
+  sqlite3（标准库） & WAL 模式 / 存储 & 单文件存储新闻正文、事件簇、站点状态、历史任务、查询日志与问答会话 \\
+  filelock & $\ge$3.16 / 互斥锁 & 纯 Python 跨平台排他文件锁，原生兼容 Linux/macOS/Windows \\
+  fastapi + uvicorn & $\ge$0.115 / Web 服务 & 轻量异步 REST API、SSE 流式推送与静态前端托管 \\
+  pydantic / settings & $\ge$2.9 / 模型与配置 & 统一业务模型校验与 \texttt{.env} 环境变量管理 \\
+  typer & $\ge$0.15 / CLI 框架 & 构建 \texttt{uv run ir} 七大命令行子命令 \\
+  openai & $\ge$1.55 / LLM SDK & OpenAI Chat Completions 兼容流式客户端，支持 DeepSeek 等主流模型 \\
+  pytest + pytest-asyncio & $\ge$8.3 / 自动化测试 & 支撑 119 项单元、集成与端到端冒烟测试 \\
+\end{longtable}
+}
+
+\subsection{课程讲义与自研核心模块映射}
+
+为紧扣信息检索课程核心考察点，系统\textbf{未使用任何黑盒全文检索引擎}，而是对照课程第 2--10 讲自主实现了全部检索数据结构与评分算法（表~\ref{tab:course-map}）。
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{课程讲义知识点与自研模块映射表}
+  \label{tab:course-map}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\textwidth}{l p{4.2cm} Y}
+    \toprule
+    \textbf{课程讲义} & \textbf{核心模块文件} & \textbf{自研实现内容} \\
+    \midrule
+    第 2 讲：布尔检索与倒排 & \nolinkurl{text/analyzer.py}, \nolinkurl{index/postings.py} & NFKC 归一化、停用词过滤、步长 $\lfloor\sqrt{L}\rfloor$ 跳表指针、布尔交并差合并、位置倒排与短语检查 \\
+    第 3 讲：词典与容错检索 & \nolinkurl{index/wildcard.py}, \nolinkurl{index/trie.py}, \nolinkurl{search/spellcheck.py} & 轮排索引（Permuterm）、2-gram 词典索引、跨分词边界受限校验、Trie 自动补齐、编辑距离拼写建议 \\
+    第 4--5 讲：索引构建与压缩 & \nolinkurl{index/builder.py}, \nolinkurl{index/compression.py}, \nolinkurl{index/snapshot.py} & BSBI 分块归并（5,000 篇/块）、主/辅增量合并、Gap 差值 + Variable-Byte 编码、不可变快照原子切换 \\
+    第 6、9 讲：文档评分与排序 & \nolinkurl{search/scoring.py}, \nolinkurl{search/keyword.py} & 域加权 BM25F（标题 3.0 / 正文 1.0）、TF-IDF VSM 余弦对照、胜者表（\texttt{df > 500} Top-500）加速 \\
+    第 7 讲：稠密语义向量 & \nolinkurl{semantic/embedder.py}, \nolinkurl{semantic/vector_store.py}, \nolinkurl{hotness/clustering.py} & 本地离线 BGE 向量编码、NumPy 精确余弦检索、跨源优先相似新闻、单遍热点事件聚类 \\
+    第 10 讲：评价、摘要与问答 & \nolinkurl{eval/benchmark.py}, \nolinkurl{search/snippet.py}, \nolinkurl{search/related.py}, \nolinkurl{qa/service.py} & Top-10 池化评测（P@5/MAP/NDCG/MRR）、防 XSS 双高亮动态摘要、两级兜底 PRF、流式 RAG 问答 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ========================= 第三章 =========================
+\section{核心模块实现详解与代码地图}
+
+\subsection{源码目录全景}
+
+\begin{lstlisting}
+src/ir/
+  config.py             # pydantic-settings 集中配置（阈值、限速、路径、开关）
+  models.py             # 统一业务模型（SearchResultItem / SearchFilters / HotnessBreakdown / ReferenceDocument）
+  cli.py                # `uv run ir` 命令：crawl / update / build-index / recompute-hotness / serve / stats / eval
+  status.py             # 语料达标、站点分布、索引压缩比与最近运行历史聚合
+  storage/
+    db.py               # SQLite WAL 初始化、连接关闭卫生、短超时非阻塞容错写 safe_write()
+    lock.py             # filelock 跨平台排他锁（data/.ingestion.lock + .meta.json）
+    repository.py       # 增删查、两级去重查询、未入索引断点扫描、事件簇、查询日志与问答会话单事务持久化
+  text/
+    analyzer.py         # NFKC 归一化、jieba3 分词、精简停用词过滤、标题/正文域位置提取
+    stopwords.txt       # 精简中文新闻停用词表
+    channel.py          # 原站频道归一化与社会/民生/法治频道直通判定（不对综合/要闻做分类补充）
+  crawler/
+    base.py             # 通用异步限速客户端、指数退避、20 连败熔断、URL 规范化、时间校验、trafilatura 兜底
+    dedup.py            # 规范化 URL 精确去重 + 同站近 30 天 64 位 SimHash（汉明距离 <= 3）近似去重
+    runner.py           # 5 站并发调度与 ingestion_runs / news_sources 状态落库
+    sites/              # chinanews.py / thepaper.py / sina.py / cctv.py / netease.py
+  index/
+    compression.py      # Gap + Variable-Byte 无损编解码与压缩比统计
+    postings.py         # 跳表指针与位置倒排读写、O(1) 步长跳转交并差合并
+    inverted.py         # 线程安全只读倒排视图、定长 doc_stats.bin 与胜者表访问
+    wildcard.py         # 轮排索引 + 2-gram 词典索引
+    trie.py             # 线程安全（RLock）Trie 前缀树 + 内存热词实时加权
+    builder.py          # BSBI 全量/主辅增量合并、断点续建、.tmp 清理、硬链接派生热度快照与原子切换
+    snapshot.py         # 只读 SearchEngineSnapshot 与引用原子替换管理器
+  semantic/
+    embedder.py         # fastembed 本地离线 BGE 编码器（无模型时确定性 HashEmbedder 仅用于测试降级）
+    vector_store.py     # NumPy 归一化矩阵落盘、增量 vstack 追加与精确余弦 Top-K
+  hotness/
+    clustering.py       # 双时间基准判定与余弦阈值 0.80 单遍增量事件聚类
+    scorer.py           # 五维自主热度计算、缺失维度权重自动重分配与簇代表文档同步
+  search/
+    scoring.py          # BM25F（默认）与 TF-IDF VSM 余弦评分器
+    keyword.py          # 软合取、全大写 AND/OR/NOT 与括号解析、双引号短语位置与原文二次核对
+    wildcard_search.py  # 轮排/2-gram 主路径 + Top-200 截断提示 + 跨分词边界受限正则（* <= 8 非标点字符）
+    semantic_search.py  # 阈值 + Top-200 语义检索（支持前置筛选掩码）与跨源优先相似新闻
+    snippet.py          # 严格 html.escape 防 XSS + 120-180 字句边界双高亮动态摘要
+    related.py          # 去重排己 PRF 主路径 -> 语义近邻短语 -> 近期热点词两级兜底
+    spellcheck.py       # 2-gram 候选召回 + Levenshtein 编辑距离零命中拼写建议
+    service.py          # 统一检索门面（四项真实筛选、确定性二级决胜排序、前 1,000 条翻页、耗时计量）
+  qa/
+    prompts.py          # 严格忠实原文系统提示词（支持单篇与预留多篇 [1][2] 引用）与 10,000 字分段抽取
+    service.py          # OpenAI 流式问答、权威 session_id 8 轮历史、未完成轮次隔离、10s/30s 超时与开关校验
+  web/
+    app.py              # FastAPI 应用装配、400 统一校验异常处理器、.tmp 清理、可选定时更新与静态托管
+    routes.py           # /api/v1/* 全部 REST/SSE 端点与 127.0.0.1/::1 回环热重载鉴权
+    static/             # index.html / search.html / article.html / status.html + css/app.css + js/*.js
+  eval/
+    queries_template.json # 34 组中文查询模板（关键词 / 通配符 / 语义各 >= 10 组）
+    benchmark.py        # 池化导出、P@5/MAP/NDCG/MRR、P50/P95 延迟、20 篇问答抽测与人工核验报告生成
+\end{lstlisting}
+
+\subsection{核心算法与数学公式}
+
+\subsubsection{1. 域加权 BM25F 与 VSM 评分（\texttt{src/ir/search/scoring.py}）}
+
+默认采用域加权 BM25F，对标题域赋予更高权重（默认 $w_{\text{title}}=3.0,\; w_{\text{body}}=1.0,\; b_{\text{title}}=0.5,\; b_{\text{body}}=0.75,\; k_1=1.5$）：
+\begin{align*}
+  \tilde{tf}_{t,d} &= \sum_{f \in \{\text{title},\,\text{body}\}} w_f \cdot \frac{tf_{t,d,f}}{(1 - b_f) + b_f \cdot \frac{dl_{d,f}}{\text{avgdl}_f}} \\
+  \text{Score}_{\text{BM25F}}(q,d) &= \sum_{t \in q} \ln\!\left(1 + \frac{N - df_t + 0.5}{df_t + 0.5}\right) \cdot \frac{\tilde{tf}_{t,d}\,(k_1 + 1)}{\tilde{tf}_{t,d} + k_1}
+\end{align*}
+同时提供经典 TF-IDF 向量空间模型余弦相似度（\texttt{scorer=vsm}）供课程实验对照。所有排序维度均附加确定性二级决胜规则：相关度同分按发布时间降序、\texttt{doc\_id} 降序；时间或热度同分按相关度降序、\texttt{doc\_id} 降序。
+
+\subsubsection{2. 五维自主热度模型与双时间基准（\texttt{src/ir/hotness/}）}
+
+系统\textbf{严格禁止}抓取或复用任何新闻网站的现成热榜或编辑推荐榜。每篇新闻的热度综合以下五个维度（百分制 $0\text{--}100$）：
+\begin{itemize}
+  \item \textbf{跨源事件覆盖度 $S_{\text{cross}}$（权重 0.35）}：在有效时间窗口内对归一化句向量执行余弦阈值 $\theta=0.80$ 的单遍增量事件聚类，综合簇内不同新闻源数与报道篇数：
+  \[
+    S_{\text{cross}}(d) = 0.6 \cdot \frac{\text{unique\_sources}(C_d) - 1}{4} + 0.4 \cdot \min\!\left(1.0,\; \frac{\ln(1 + |C_d|)}{\ln(1 + 20)}\right)
+  \]
+  \item \textbf{时间新鲜度衰减 $S_{\text{fresh}}$（权重 0.25）}：相对时间基准 $T_{\text{ref}}$ 计算时间差 $\Delta t$（小时）：
+  \[
+    S_{\text{fresh}}(d) = \alpha_{\text{est}}(d) \cdot \left(\frac{2}{\Delta t(d) + 2}\right)^{0.8}
+  \]
+  原始发布时间 $\alpha_{\text{est}}=1.0$；使用采集时间兜底的文章降权为 $\alpha_{\text{est}}=0.3$ 且禁止进入首页热点榜。
+  \item \textbf{标题核心词突发度 $S_{\text{burst}}$（权重 0.20）}：对比相对 $T_{\text{ref}}$ 近 48 小时词频与全库日均基线词频，取标题 Top-3 高 IDF 词项突增比的对数归一化均值。
+  \item \textbf{原站基础互动归一化 $S_{\text{raw}}$（可选，权重 0.15）}：对公开采集到的基础互动数（浏览、评论、点赞、转发）做对数平滑后，在同站点近 30 天内按 P95 值归一化，消除大站与小站量级偏差。若某篇新闻无互动数据，则自动将 0.15 权重按比例重分配给其余四维（除以 0.85）。
+  \item \textbf{本系统本地交互热度 $S_{\text{local}}$（权重 0.05）}：由本系统内详情点击与大模型问答次数平滑累加（非阻塞容错写，绝不影响阅读与问答响应），在下次热度重算或增量更新时统一生效。
+\end{itemize}
+
+\textbf{双时间基准保活}：日常联网日更时以系统时钟回溯 7 天（\texttt{realtime}）；当距库内最新有效新闻发布时间超过 48 小时（如提交打包后离线演示）时，自动切换以库内最新有效新闻时间为基准回溯 7 天（\texttt{corpus\_latest}），若社会热点事件簇不足 20 条则平滑放宽至 30 天。
+
+\subsection{核心 HTTP 与 CLI 接口契约}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{核心 REST / SSE 接口一览（完整 OpenAPI 见 \texttt{contracts/http-api.yaml}）}
+  \label{tab:api-list}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{>{\ttfamily}l >{\ttfamily}l Y}
+    \toprule
+    \normalfont\textbf{方法} & \normalfont\textbf{路径} & \textbf{说明与关键约束} \\
+    \midrule
+    GET & /api/v1/search & 多模式检索（支持 \texttt{mode}、\texttt{sort}、\texttt{scorer}、\texttt{page}、\texttt{source}、\texttt{date\_from}、\texttt{date\_to}、\texttt{category}、\texttt{social\_only}）；校验空查询、超 300 字、非法通配、超前 1,000 条翻页与倒置日期返回 400 \\
+    GET & /api/v1/suggest & 查询自动补齐（必填 \texttt{q} 且 $\le 50$ 字，最多返回 10 条） \\
+    GET & /api/v1/hot-social & 首页最热社会新闻榜单（按事件簇去重、含五维拆解与双时间基准元信息） \\
+    GET & /api/v1/articles/\{doc\_id\} & 单篇新闻详情、五维热度拆解、\texttt{llm\_configured} 状态与快捷问题（非阻塞累加点击） \\
+    GET & /api/v1/articles/\{doc\_id\}/similar & 跨源优先相似新闻（0.80 向量 + 0.20 标题重叠，阈值 0.50，不足 3 篇友好提示） \\
+    POST & /api/v1/qa/ask & 单篇流式（SSE \texttt{meta/delta/done/error}）或非流式问答；多篇开关关闭返回 400 \texttt{MULTI\_RAG\_DISABLED}，未配密钥返回 503 \texttt{LLM\_NOT\_CONFIGURED} \\
+    GET & /api/v1/status & 语料验收红线、5 站分布、发布时间有效率、索引体积压缩比与最近 $\ge 10$ 条任务历史 \\
+    POST & /api/v1/admin/reload-index & 内存快照原子热重载，\textbf{仅放行 \texttt{127.0.0.1} / \texttt{::1}}，其余来源返回 403 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ========================= 第四章 =========================
+\section{量化自测与当前验收数据}
+
+以下全部数据均在真实本地语料库（\texttt{data/news.db}，30,811 篇）与活跃索引快照（\texttt{v\_20261210\_132611}）上实测采集，原始报告留存于 \texttt{data/eval/report.md} 与 \texttt{data/eval/qa\_samples.json}。
+
+\subsection{语料覆盖与 5 站分布实测}
+
+\begin{table}[htbp]
+  \centering
+  \caption{五站点语料收录与质量验收实测（\texttt{uv run ir stats --json}）}
+  \label{tab:corpus-stats}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabular}{llrrl}
+    \toprule
+    \textbf{站点标识} & \textbf{站点名称} & \textbf{去重有效篇数} & \textbf{占比} & \textbf{最近采集状态} \\
+    \midrule
+    \texttt{chinanews} & 中新网 & 18,960 & 61.54\% & \texttt{ok}（连续失败 0） \\
+    \texttt{thepaper} & 澎湃新闻 & 4,239 & 13.76\% & \texttt{ok}（连续失败 0） \\
+    \texttt{sina} & 新浪新闻 & 3,870 & 12.56\% & \texttt{ok}（连续失败 0） \\
+    \texttt{cctv} & 央视网 & 2,411 & 7.83\% & \texttt{ok}（连续失败 0） \\
+    \texttt{netease} & 网易新闻 & 1,331 & 4.32\% & \texttt{ok}（连续失败 0） \\
+    \midrule
+    \textbf{合计} & \textbf{5 个活跃站点} & \textbf{30,811} & \textbf{100.00\%} & \textbf{社会新闻 5,129 篇；时间有效率 99.44\%} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+索引与运行指标：词表规模 \textbf{316,385} 词项；索引磁盘体积 \textbf{217,924,862 字节}（约 207.8 MB）；Gap + Variable-Byte 压缩比 \textbf{3.234$\times$}；最近一次 24 小时增量更新（run \#15）新增 236 篇、去重跳过 436 篇，全程耗时 \textbf{132.19 秒}（远低于 24 小时门槛）。
+
+\subsection{检索质量与 BM25F vs VSM 对照（34 组查询池）}
+
+基于 34 组中文评测查询（关键词 10 组、通配符 12 组、语义 12 组）与人工 Top-10 池化标注（\texttt{data/eval/qrels.json}），全体查询整体 \textbf{Precision@5 = 0.9706}（远高于 80\% 目标），分模式与评分器对照结果见表~\ref{tab:eval-quality}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{第 10 讲检索质量量化评测结果（\texttt{data/eval/report.md}）}
+  \label{tab:eval-quality}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabular}{llrrrrr}
+    \toprule
+    \textbf{检索模式} & \textbf{评分器} & \textbf{P@5} & \textbf{MAP} & \textbf{NDCG@10} & \textbf{MRR} & \textbf{查询数} \\
+    \midrule
+    关键词检索 & \texttt{bm25f}（默认） & \textbf{1.0000} & 0.9899 & 0.9972 & 1.0000 & 10 \\
+    关键词检索 & \texttt{vsm}（对照基线） & 0.5200 & 0.3104 & 0.4570 & 0.7333 & 10 \\
+    通配符检索 & \texttt{default}（BM25F） & \textbf{0.9667} & 0.9603 & 0.9763 & 0.9583 & 12 \\
+    语义检索 & \texttt{default}（BGE 余弦） & \textbf{0.9500} & 0.9591 & 0.9866 & 1.0000 & 12 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{服务端完整响应延迟（P50 / P95）}
+
+耗时口径统一为服务端收到查询至返回完整结构化结果（含动态摘要、相关搜索与查询日志写入），全部场景均满足 SC-003 指标（表~\ref{tab:eval-latency}）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{30,811 篇真实语料下服务端完整响应延迟实测}
+  \label{tab:eval-latency}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    \textbf{评测场景} & \textbf{样本数} & \textbf{P50 (ms)} & \textbf{P95 (ms)} & \textbf{最大 (ms)} & \textbf{目标阈值} \\
+    \midrule
+    关键词检索（BM25F） & 10 & 30.69 & \textbf{72.02} & 94.60 & $< 1000\text{ ms}$ \\
+    关键词检索（VSM） & 10 & 32.33 & 74.02 & 99.20 & $< 1000\text{ ms}$ \\
+    切换时间排序 & 10 & 39.09 & \textbf{85.75} & 105.73 & $< 1000\text{ ms}$ \\
+    切换热度排序 & 10 & 31.55 & \textbf{82.12} & 104.67 & $< 1000\text{ ms}$ \\
+    通配符检索 & 10 & 23.07 & \textbf{428.34} & 749.90 & $< 1000\text{ ms}$ \\
+    本地语义检索 & 10 & 665.26 & \textbf{1057.83} & 1137.95 & $< 2000\text{ ms}$ \\
+    相似新闻查找 & 6 & 94.54 & \textbf{144.26} & 149.68 & $< 2000\text{ ms}$ \\
+    查询自动补齐 & 5 & 0.02 & \textbf{0.08} & 0.08 & $< 300\text{ ms}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{单篇大模型问答抽测（20 篇人工逐题核验）}
+
+随机抽样 20 篇真实新闻，均衡覆盖事实查询（7 题）、要点归纳（7 题）与原文未提及拒答（6 题），逐题对照原文完成人工核验（记录于 \texttt{data/eval/qa\_samples.json}）：
+\begin{itemize}
+  \item \textbf{事实性问题回答准确率}：7 / 7 = \textbf{100.00\%}（目标 $\ge 90\%$）；
+  \item \textbf{未提及问题正确拒答率}：6 / 6 = \textbf{100.00\%}（目标 $\ge 90\%$）；
+  \item \textbf{要点归纳忠实度}：7 / 7 = \textbf{100.00\%}；
+  \item \textbf{响应速度}：流式首字耗时 TTFT P50 = \textbf{2.00 s}（P95 = 3.05 s），完整回答 P50 = \textbf{2.79 s}、P95 = \textbf{4.68 s}（目标 $\le 10\text{ s}$）。
+\end{itemize}
+
+% ========================= 第五章 =========================
+\section{Spec Kit（\texttt{specs/}）规范驱动开发使用指南}
+
+本项目引入了 \textbf{Spec Kit}（规范驱动开发工作流），将“需求 $\rightarrow$ 技术设计 $\rightarrow$ 接口契约 $\rightarrow$ 任务拆解 $\rightarrow$ 编码实现 $\rightarrow$ 收敛验收”全部文档化并沉淀在仓库中，既方便多位同学分工协作，也能在配合 AI 编程助手修改代码时避免跑偏或破坏既有功能。
+
+\subsection{Spec Kit 在本仓库中的文件布局}
+
+\begin{itemize}
+  \item \texttt{.specify/memory/constitution.md}：\textbf{项目宪章（最高准则）}。规定了六大核心原则：
+    \begin{enumerate}
+      \item 作业目标与演示就绪优先；
+      \item \textbf{按需工程化与防止过度设计（不可妥协）}——禁止引入分布式集群、微服务、消息队列等超前架构；
+      \item 合理使用开源组件并做好说明；
+      \item 数据完整、更新及时与检索性能达标（任何核心功能必须经真实语料验证）；
+      \item 务实测试与规范版本管理（严禁将 \texttt{data/} 与 \texttt{.env} 提交至 Git）；
+      \item 中文为主、清晰易懂的文档规范（禁用空洞黑话，专业术语通俗解释）。
+    \end{enumerate}
+  \item \texttt{.agents/skills/speckit-*/}：全部 9 个 Spec Kit 斜杠命令技能定义。
+  \item \texttt{specs/001-news-ir-system/}：基础版完整设计产物，推荐新接手同学按以下顺序阅读：
+    \begin{enumerate}
+      \item \texttt{spec.md}：6 个用户故事、27 条功能需求、8 项量化标准与 29 项澄清决策；
+      \item \texttt{plan.md} 与 \texttt{research.md}：总体架构、课程映射、公式推导与开源清单；
+      \item \texttt{data-model.md}、\texttt{contracts/http-api.yaml}、\texttt{contracts/cli.md}：表结构、二进制索引格式、HTTP 与 CLI 契约；
+      \item \texttt{quickstart.md} 与 \texttt{tasks.md}：验收步骤与 113 项已完成任务清单。
+    \end{enumerate}
+\end{itemize}
+
+\subsection{Spec Kit 完整斜杠命令工作流}
+
+在支持 Skills 的 AI 编程客户端（如 Antigravity CLI 等）中，可直接调用表~\ref{tab:speckit-cmds} 中的斜杠命令驱动开发。
+
+\begin{table}[htbp]
+  \centering
+  \caption{Spec Kit 斜杠命令速查表}
+  \label{tab:speckit-cmds}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\textwidth}{>{\ttfamily}l Y}
+    \toprule
+    \normalfont\textbf{斜杠命令} & \textbf{作用与使用时机} \\
+    \midrule
+    /speckit-constitution & 查看或修订项目宪章（仅当整体原则需要调整时使用，通常无需改动） \\
+    /speckit-specify & \textbf{开启新功能的第一步}：用自然语言描述新需求，自动生成 \texttt{specs/002-xxx/spec.md} \\
+    /speckit-clarify & 识别 \texttt{spec.md} 中模糊或未决之处，提出最多 5 个精准问题并将决策写回规格 \\
+    /speckit-plan & 基于 \texttt{spec.md} 生成 \texttt{plan.md}、\texttt{research.md}、\texttt{data-model.md} 与 \texttt{contracts/}，并执行宪章合规审查 \\
+    /speckit-tasks & 将设计方案拆解为按用户故事和依赖排序的可执行 \texttt{tasks.md} \\
+    /speckit-analyze & 非破坏性检查 \texttt{spec.md}、\texttt{plan.md}、\texttt{tasks.md} 之间的一致性与遗漏 \\
+    /speckit-implement & 按 \texttt{tasks.md} 顺序自动编写代码、补充测试并勾选已完成任务 \\
+    /speckit-converge & \textbf{收尾必跑}：将当前代码现状与 \texttt{spec/plan/tasks} 及宪章逐条比对，把遗漏或偏差以新阶段追加到 \texttt{tasks.md}，循环直到输出 \texttt{Converged} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{同学协作的两种实战路径}
+
+\subsubsection{场景一：修复 Bug、调参或做小范围优化}
+\begin{enumerate}
+  \item 先查阅 \texttt{specs/001-news-ir-system/contracts/} 与 \texttt{spec.md}，确保改动不破坏既有契约（例如错误码、字段名、分页深度上限）；
+  \item 直接修改 \texttt{src/ir/} 对应模块并在 \texttt{tests/} 中补充回归测试；
+  \item 运行 \texttt{uv run pytest} 确认 119+ 项测试全绿；若涉及热度或检索排序，执行 \texttt{uv run ir recompute-hotness} 或 \texttt{uv run ir eval} 验证效果。
+\end{enumerate}
+
+\subsubsection{场景二：开发创新加分项或较大新功能（如 Metaso AI 综合搜索）}
+\begin{enumerate}
+  \item \textbf{不要直接改写 \texttt{specs/001-news-ir-system/}}，保持基础版规范完整可追溯；
+  \item 执行 \texttt{/speckit-specify} 描述你的加分项需求，创建独立的 \texttt{specs/002-xxx/} 规格目录；
+  \item 依次执行 \texttt{/speckit-clarify} $\rightarrow$ \texttt{/speckit-plan} $\rightarrow$ \texttt{/speckit-tasks} $\rightarrow$ \texttt{/speckit-implement}；
+  \item 实现完毕后运行 \texttt{/speckit-converge} 做全量对齐检查；若追加了收敛任务，再运行 \texttt{/speckit-implement} 直至完全收敛；
+  \item 确保原 001 基础版的 119 项测试仍然 100\% 通过（宪章规定：创新加分项严禁破坏基础核心功能）。
+\end{enumerate}
+
+% ========================= 第六章 =========================
+\section{二次开发与创新加分项修改指南}
+
+\subsection{常见修改入口速查表}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{按修改目标快速定位代码文件}
+  \label{tab:mod-guide}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\textwidth}{l Y Y}
+    \toprule
+    \textbf{修改目标} & \textbf{核心文件位置} & \textbf{修改后验证步骤} \\
+    \midrule
+    新增新闻站点 / 修复爬虫 & \nolinkurl{src/ir/crawler/sites/<site>.py}、\nolinkurl{crawler/runner.py}、\nolinkurl{storage/repository.py}（默认站点种子） & 补单测；运行 \texttt{uv run ir crawl --sites <site> --target-per-site 50} \\
+    修改社会新闻频道判定 & \nolinkurl{src/ir/text/channel.py} & 运行 \texttt{uv run ir recompute-hotness} 同步数据库与快照 \\
+    调整五维热度或聚类参数 & \nolinkurl{src/ir/hotness/scorer.py}、\nolinkurl{clustering.py}、\nolinkurl{config.py} & 运行 \texttt{uv run ir recompute-hotness}（硬链接复用倒排，约 12 秒完成） \\
+    调整 BM25F / 排序 / 通配符 & \nolinkurl{src/ir/search/scoring.py}、\nolinkurl{keyword.py}、\nolinkurl{wildcard_search.py}、\nolinkurl{service.py} & 运行 \texttt{uv run pytest} 与 \texttt{uv run ir eval} 对比 P@5 与延迟 \\
+    修改摘要 / 相关搜索 / 相似 & \nolinkurl{src/ir/search/snippet.py}、\nolinkurl{related.py}、\nolinkurl{semantic_search.py} & 运行 \nolinkurl{tests/unit/test_wildcard_and_snippet.py} 等测试 \\
+    修改界面样式或新增交互 & \nolinkurl{src/ir/web/static/*.html}、\nolinkurl{css/app.css}、\nolinkurl{js/*.js} & 检查 $1280\times 720$ 无横向滚动、无 XSS（文本走 \texttt{textContent} 或后端转义） \\
+    修改问答提示词 / 抽段策略 & \nolinkurl{src/ir/qa/prompts.py}、\nolinkurl{src/ir/qa/service.py} & 运行 \nolinkurl{tests/unit/test_qa_service.py} 与 \nolinkurl{test_article_and_qa_api.py} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{三大推荐创新加分项的预留接入点}
+
+\subsubsection{1. Metaso 风格多篇 AI 综合检索回答（最推荐）}
+基础版已在前后端为该功能做好低耦合预留：
+\begin{itemize}
+  \item \textbf{后端开关与模型已就绪}：在 \texttt{.env} 中将 \texttt{ENABLE\_MULTI\_DOC\_QA=true}；\texttt{POST /api/v1/qa/ask} 已原生接收 \texttt{mode="multi\_rag"} 与 \texttt{reference\_doc\_ids: list[int]}，\texttt{src/ir/qa/prompts.py} 已预留多篇 \texttt{[1][2]} 引用指令结构，\texttt{SearchResultItem} 已包含引用卡片所需的标题、来源、时间、URL 与摘要。
+  \item \textbf{前端槽位已预留}：\texttt{src/ir/web/static/search.html} 在结果列表顶部已预留默认隐藏的 AI 综合回答容器；只需在 \texttt{search.js} 中用 Top-$N$ 命中文档的 \texttt{doc\_id} 调用 \texttt{POST /api/v1/qa/ask}（SSE 流式），渲染带 \texttt{[1][2]} 锚点跳转的综合回答并支持追问即可。
+\end{itemize}
+
+\subsubsection{2. 高级组合筛选检索面板}
+后端 \texttt{GET /api/v1/search} 已经完整实现并测试通过四项真实筛选参数：\texttt{source}（多站点逗号分隔）、\texttt{date\_from}/\texttt{date\_to}（东八区闭区间）、\texttt{category}（频道分类）与 \texttt{social\_only}（仅看社会新闻），且在关键词、通配符、语义三模式均生效。同学只需在 \texttt{search.html} 与 \texttt{search.js} 中添加筛选控件并透传查询参数即可快速上线。
+
+\subsubsection{3. 热点事件脉络 / 时间轴梳理}
+数据库 \texttt{event\_clusters} 表与 \texttt{articles.cluster\_id} 已记录全部事件簇成员及其发布时间。只需新增一个查询接口按 \texttt{cluster\_id} 拉取同事件各站点报道并按 \texttt{published\_ts} 升序排列，结合大模型生成阶段性摘要，即可在热点榜或详情页呈现“事件发展脉络”。
+
+\subsection{修改后的标准验证与提交红线}
+
+每次完成代码修改准备提交或演示前，请依次执行以下检查：
+\begin{lstlisting}[language=bash]
+# 1. 运行全套 119+ 项自动化测试（无需外网与密钥）
+uv run pytest
+
+# 2. 检查语料、索引与验收达标红线
+uv run ir stats
+
+# 3. 确认未将 data/ 或 .env 误纳入 Git
+git status --short
+git ls-files data/ .env   # 输出必须为空
+\end{lstlisting}
+
+\begin{shaded}
+  \textbf{协作与演示注意事项：}
+  \begin{itemize}
+    \item 若修改了 \texttt{pyproject.toml} 依赖，务必运行 \texttt{uv sync} 并将 \texttt{uv.lock} 一并提交；
+    \item 若在断网环境演示，请确保整目录拷贝 \texttt{data/news.db}、\texttt{data/index/}、\texttt{data/models/fastembed/} 及 \texttt{.venv/}，并以 \texttt{HF\_HUB\_OFFLINE=1 uv run ir serve} 启动；
+    \item 若修改了检索核心逻辑，建议重新运行 \texttt{uv run ir eval --queries data/eval/queries.json --qrels data/eval/qrels.json} 刷新 \texttt{data/eval/report.md}，以便最终《设计文档》与《汇报 PPT》引用最新实测数据。
+  \end{itemize}
+\end{shaded}
+
+\end{document}

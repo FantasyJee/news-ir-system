@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%229%22%20fill%3D%22%23c53c2f%22/%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2210%22%20r%3D%224%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M7%2020Q13%2013%2021%2016T33%2015M7%2025Q13%2018%2021%2021T33%2020M7%2030Q13%2023%2021%2026T33%2025%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+  <title>新闻搜索 · 观澜新闻</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('news-theme')==='night'?'night':'day'}catch(e){}</script>
+  <link rel="stylesheet" href="/static/css/app.css?v=261215b">
+  <link rel="stylesheet" href="/static/css/search.css?v=261215b">
+</head>
+<body class="page-search">
+  <a href="#main" class="skip-link">跳到主要内容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="观澜新闻首页"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true" fill="none">
+<rect width="40" height="40" rx="9" fill="currentColor"/>
+<g stroke="#fff9ea" stroke-width="2.6" stroke-linecap="round">
+<path d="M6.8 20c5-5.8 9.6-6.6 14.9-3.9S29 19 33.5 15"/>
+<path d="M6.8 25c5-5.8 9.6-6.6 14.9-3.9S29 24 33.5 20"/>
+<path d="M6.8 30c5-5.8 9.6-6.6 14.9-3.9S29 29 33.5 25"/></g><circle cx="25" cy="10.3" r="3.7" fill="#fff9ea"/></svg><span>观澜新闻</span></a>
+      <nav class="nav" aria-label="主导航"><a href="/" >首页</a><a href="/search.html" class="active" aria-current="page">新闻搜索</a><a href="/status.html" >系统状态</a></nav>
+      <div class="utilities">
+        <span class="edition" data-icon="date"><span id="today"></span></span>
+        <button type="button" class="utility" id="saved-open" data-icon="bookmark" aria-haspopup="dialog" aria-label="打开收藏夹"><span>收藏夹</span><small id="saved-count"></small></button>
+        <button type="button" class="icon-btn" id="theme" aria-label="切换日间或夜间模式"></button>
+      </div>
+    </div>
+  </header>
+  <main class="container page" id="main">
+    <h1 class="sr-only">新闻搜索</h1>
+    <div class="search-zone">
+      <form class="search-form compact-form" id="header-search-form" role="search">
+      <div class="mode-switch" id="header-mode" role="radiogroup" aria-label="检索模式">
+        <button type="button" class="mode-btn active" data-mode="keyword" role="radio" aria-checked="true">关键词</button>
+        <button type="button" class="mode-btn" data-mode="wildcard" role="radio" tabindex="-1" aria-checked="false">通配符</button>
+        <button type="button" class="mode-btn" data-mode="semantic" role="radio" tabindex="-1" aria-checked="false">语义检索</button>
+      </div>
+      <div class="search-line">
+        <span class="magnify" data-icon="search"></span>
+        <input id="header-q" aria-label="搜索新闻" type="search" class="search-input" placeholder="输入关键词，查找新闻报道" autocomplete="off">
+        <button type="submit" class="btn btn-primary submit-query">搜索</button>
+      </div>
+    </form>
+      <button class="btn" data-icon="filter" type="button" id="filter-toggle" aria-expanded="false" aria-controls="filter-bar">筛选<span id="filter-count"></span></button>
+    </div>
+    <form class="card filter-bar" id="filter-bar" hidden>
+          <div class="filter-row">
+            <div class="field">
+              <label>站点</label>
+              <div class="source-checks" id="source-checks">
+                <label class="checkbox"><input type="checkbox" value="chinanews">中新网</label>
+                <label class="checkbox"><input type="checkbox" value="thepaper">澎湃新闻</label>
+                <label class="checkbox"><input type="checkbox" value="sina">新浪新闻</label>
+                <label class="checkbox"><input type="checkbox" value="cctv">央视网</label>
+                <label class="checkbox"><input type="checkbox" value="netease">网易新闻</label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="filter-from">起始日期</label>
+              <input id="filter-from" type="date">
+            </div>
+            <div class="field">
+              <label for="filter-to">截止日期</label>
+              <input id="filter-to" type="date">
+            </div>
+            <div class="field">
+              <label for="filter-category">分类</label>
+              <select id="filter-category">
+                <option value="">全部分类</option>
+                <option>社会</option><option>国内</option><option>国际</option><option>财经</option>
+                <option>科技</option><option>文娱</option><option>体育</option><option>综合</option>
+              </select>
+            </div>
+            <label class="checkbox"><input id="filter-social" type="checkbox">仅社会新闻</label>
+            <div class="field">
+              <label for="filter-scorer">评分器</label>
+              <select id="filter-scorer">
+                <option value="bm25f">BM25F</option>
+                <option value="vsm">TF-IDF VSM</option>
+              </select>
+            </div>
+            <button class="btn btn-sm btn-primary" id="apply-filters" type="submit">应用筛选</button>
+            <button class="btn btn-sm" id="reset-filters" type="button">重置</button>
+          </div>
+        </form>
+    <div class="layout">
+      <div class="result-column">
+        <div class="toolbar">
+          <div class="sort-tabs" id="sort-tabs">
+            <button data-sort="relevance" class="active">相关度</button>
+            <button data-sort="time">最新</button>
+            <button data-sort="hotness">最热</button>
+          </div>
+          <span class="spacer"></span>
+          <span class="toolbar-meta" id="result-meta" role="status">等待搜索</span>
+          <select id="page-size" aria-label="每页显示条数">
+            <option value="10">10 条/页</option>
+            <option value="20">20 条/页</option>
+            <option value="50">50 条/页</option>
+          </select>
+        </div>
+
+        <div id="notices" aria-live="polite"></div>
+
+        <section class="card metaso-card hidden" id="metaso-card" aria-labelledby="metaso-label">
+          <div class="metaso-row">
+            <h3 id="metaso-label" data-icon="spark">AI 综合搜索</h3>
+            <span class="small muted" id="metaso-status" role="status"></span>
+            <button type="button" class="btn btn-sm hidden" id="metaso-clear">重新选择</button>
+            <button type="button" class="btn btn-sm hidden" id="metaso-stop">停止生成</button>
+            <button type="button" class="btn btn-sm btn-primary" id="metaso-btn">生成综述</button>
+          </div>
+          <details id="metaso-choices">
+            <summary>选择参考报道或自定义问题</summary>
+            <div id="metaso-list"></div>
+          </details>
+          <div id="metaso-chat"></div>
+          <form id="metaso-ask" class="metaso-row hidden">
+            <input type="text" id="metaso-input" maxlength="500" aria-label="向所选报道提问" placeholder="输入希望比较的问题">
+            <button type="submit" class="btn btn-sm btn-primary">提问</button>
+          </form>
+        </section>
+
+        <div class="card result-list" id="results">
+          <div class="loading"><span class="spinner"></span>正在检索…</div>
+        </div>
+        <nav class="pagination" id="pagination" aria-label="搜索结果分页"></nav>
+      </div>
+
+      <aside>
+        <div class="card panel side-card">
+          <h3 data-icon="related">相关搜索</h3>
+          <div class="related-list" id="related-list"><span class="small muted">暂无推荐</span></div>
+        </div>
+        <div class="card panel side-card">
+          <h3 data-icon="tip">搜索技巧</h3>
+          <div class="side-note" id="search-examples">
+            <p>用英文双引号匹配完整短语，用大写的 AND、OR、NOT 组合或排除关键词。</p>
+            <button class="related-chip" data-mode="keyword">"人工智能" AND 教育</button>
+            <p>通配符 * 匹配零个或多个字符，? 匹配一个字符，也支持全角符号。</p>
+            <button class="related-chip" data-mode="wildcard">新能源*</button>
+            <button class="related-chip" data-mode="wildcard">*消费</button>
+            <button class="related-chip" data-mode="wildcard">人?智能</button>
+            <p>用一句话描述想找的新闻，按语义查找相关报道。</p>
+            <button class="related-chip" data-mode="semantic">寒潮来临如何安全出行</button>
+          </div>
+        </div>
+        <div class="side-card engine-note">
+          <div class="side-note">
+            <p id="engine-status">索引版本：加载中…</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="container">
+    <span>观澜新闻<span class="foot-divider">/</span>中文新闻信息检索系统</span>
+    <a href="/status.html">采集与索引状态<span data-icon="arrow"></span></a>
+  </div></footer>
+  <dialog id="saved-drawer" aria-labelledby="drawer-label">
+    <div class="drawer-title"><h2 id="drawer-label">收藏夹</h2><button type="button" aria-label="关闭收藏夹" class="icon-btn drawer-close" data-icon="close"></button></div>
+    <p class="muted small">仅保存在当前浏览器中</p>
+    <div class="saved-list"></div>
+  </dialog>
+  <div id="feedback" role="status"></div>
+  <button type="button" class="icon-btn" id="to-top" aria-label="返回顶部" data-icon="up" hidden></button>
+  <script src="/static/js/api.js?v=261215b"></script>
+  <script src="/static/js/ui.js?v=261215b"></script>
+  <script src="/static/js/autocomplete.js?v=261215b"></script>
+  <script src="/static/js/search.js?v=261215b"></script>
+</body>
+</html>

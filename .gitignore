@@ -1,0 +1,38 @@
+# Python 生成文件
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 虚拟环境
+.venv/
+venv/
+
+# 环境变量与密钥
+.env
+.env.*
+!.env.example
+!.env.181.example
+
+# 本地运行数据（语料、索引、模型缓存、评测数据，整目录打包交付但不入 Git）
+data/
+
+# 临时文件
+*.tmp
+*.swp
+*.log
+.DS_Store
+Thumbs.db
+
+# 编辑器目录
+.vscode/
+.idea/
+
+# Office 临时文件
+~$*

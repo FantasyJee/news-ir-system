@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%229%22%20fill%3D%22%23c53c2f%22/%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2210%22%20r%3D%224%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M7%2020Q13%2013%2021%2016T33%2015M7%2025Q13%2018%2021%2021T33%2020M7%2030Q13%2023%2021%2026T33%2025%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+  <title>系统状态 · 观澜新闻</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('news-theme')==='night'?'night':'day'}catch(e){}</script>
+  <link rel="stylesheet" href="/static/css/app.css?v=261215b">
+  <link rel="stylesheet" href="/static/css/status.css?v=261215b">
+</head>
+<body class="page-status">
+  <a href="#main" class="skip-link">跳到主要内容</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="观澜新闻首页"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true" fill="none">
+<rect width="40" height="40" rx="9" fill="currentColor"/>
+<g stroke="#fff9ea" stroke-width="2.6" stroke-linecap="round">
+<path d="M6.8 20c5-5.8 9.6-6.6 14.9-3.9S29 19 33.5 15"/>
+<path d="M6.8 25c5-5.8 9.6-6.6 14.9-3.9S29 24 33.5 20"/>
+<path d="M6.8 30c5-5.8 9.6-6.6 14.9-3.9S29 29 33.5 25"/></g><circle cx="25" cy="10.3" r="3.7" fill="#fff9ea"/></svg><span>观澜新闻</span></a>
+      <nav class="nav" aria-label="主导航"><a href="/" >首页</a><a href="/search.html" >新闻搜索</a><a href="/status.html" class="active" aria-current="page">系统状态</a></nav>
+      <div class="utilities">
+        <span class="edition" data-icon="date"><span id="today"></span></span>
+        <button type="button" class="utility" id="saved-open" data-icon="bookmark" aria-haspopup="dialog" aria-label="打开收藏夹"><span>收藏夹</span><small id="saved-count"></small></button>
+        <button type="button" class="icon-btn" id="theme" aria-label="切换日间或夜间模式"></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="container status-page" aria-labelledby="status-title">
+    <div class="st-head">
+      <h1 id="status-title">系统状态</h1>
+      <span id="status-updated" role="status">正在读取数据…</span>
+      <button class="btn btn-sm" type="button" id="refresh-status">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 11a8 8 0 1 0-2 6.3M20 4v7h-7"/>
+        </svg>刷新
+      </button>
+    </div>
+    <div class="st-error" id="status-error" role="alert" hidden></div>
+    <dl class="st-metrics" id="stat-grid">
+      <div><dt>收录新闻</dt><dd><span id="stat-total">—</span> 篇</dd></div>
+      <div><dt>社会新闻</dt><dd><span id="stat-social">—</span> 篇</dd></div>
+      <div><dt>活跃站点</dt><dd><span id="stat-sites">—</span> 家</dd></div>
+      <div><dt>发布时间有效率</dt><dd><span id="stat-rate">—</span></dd></div>
+    </dl>
+
+    <div class="st-columns">
+      <section aria-labelledby="site-heading">
+        <div class="st-heading">
+          <h2 id="site-heading">新闻来源</h2>
+          <span id="site-summary"></span>
+        </div>
+        <table class="st-sources" aria-labelledby="site-heading">
+          <thead><tr><th>媒体</th><th>收录篇数</th><th>占比</th><th>最近采集</th><th>状态</th><th>连续失败</th></tr></thead>
+          <tbody id="site-table"><tr><td colspan="6" class="st-empty">正在读取站点数据…</td></tr></tbody>
+        </table>
+        <section class="st-targets" aria-labelledby="accept-title">
+          <h3 id="accept-title">验收目标</h3>
+          <ul id="accept-list"></ul>
+        </section>
+      </section>
+
+      <aside class="st-side" aria-label="运行详情">
+        <section>
+          <h2>索引与存储</h2>
+          <dl id="index-info">
+            <div><dt>当前版本</dt><dd id="stat-version">—</dd></div>
+            <div><dt>词表规模</dt><dd id="stat-vocab">—</dd></div>
+            <div><dt>索引大小</dt><dd id="index-size">—</dd></div>
+            <div><dt>倒排压缩比</dt><dd id="index-ratio">—</dd></div>
+          </dl>
+        </section>
+        <section>
+          <h2>热度基准</h2>
+          <dl id="baseline-info">
+            <div><dt>计算模式</dt><dd id="baseline-mode">—</dd></div>
+            <div><dt>统计范围</dt><dd id="baseline-window">—</dd></div>
+            <div><dt>基准时间</dt><dd id="baseline-time">—</dd></div>
+            <div><dt>最近重算</dt><dd id="baseline-updated">—</dd></div>
+          </dl>
+        </section>
+        <section>
+          <h2>大模型问答</h2>
+          <dl id="llm-info">
+            <div><dt>问答接口</dt><dd id="llm-api">—</dd></div>
+            <div><dt>多篇综合问答</dt><dd id="llm-multi">—</dd></div>
+          </dl>
+        </section>
+      </aside>
+    </div>
+
+    <section class="st-history" aria-labelledby="runs-heading">
+      <div class="st-heading">
+        <h2 id="runs-heading">最近任务</h2>
+        <span id="last-run"></span>
+      </div>
+      <table class="st-runs" aria-labelledby="runs-heading">
+        <thead>
+          <tr><th>任务</th><th>开始时间</th><th>状态</th><th>新增</th><th>重复</th><th>失败</th><th>耗时</th><th>索引版本</th><th>备注</th></tr>
+        </thead>
+        <tbody id="run-table"><tr><td colspan="9" class="st-empty">正在读取任务记录…</td></tr></tbody>
+      </table>
+      <button type="button" class="btn btn-sm" id="more-runs" aria-controls="run-table" aria-expanded="false" hidden>查看全部任务</button>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container">
+    <span>观澜新闻<span class="foot-divider">/</span>中文新闻信息检索系统</span>
+    <a href="/status.html">采集与索引状态<span data-icon="arrow"></span></a>
+  </div></footer>
+  <dialog id="saved-drawer" aria-labelledby="drawer-label">
+    <div class="drawer-title"><h2 id="drawer-label">收藏夹</h2><button type="button" aria-label="关闭收藏夹" class="icon-btn drawer-close" data-icon="close"></button></div>
+    <p class="muted small">仅保存在当前浏览器中</p>
+    <div class="saved-list"></div>
+  </dialog>
+  <div id="feedback" role="status"></div>
+  <button type="button" class="icon-btn" id="to-top" aria-label="返回顶部" data-icon="up" hidden></button>
+  <script src="/static/js/api.js?v=261215b"></script>
+  <script src="/static/js/ui.js?v=261215b"></script>
+  <script src="/static/js/status.js?v=261215b"></script>
+</body>
+</html>

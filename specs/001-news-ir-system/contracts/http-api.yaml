@@ -1,0 +1,838 @@
+openapi: 3.1.0
+info:
+  title: 中文新闻信息检索系统 API
+  version: 1.1.0
+  description: |
+    支持关键词检索（自研跳表倒排索引 + 停用词过滤 + BM25F/VSM）、通配符检索（自研轮排索引 + 2-gram 索引 + 跨分词边界受限校验）、
+    语义检索（本地离线 BGE 中文句向量 + 可配阈值 + Top-200 候选上限）、三维度确定性排序（相关度 / 时间 / 五维自主热度）、
+    查询自动补齐、两级兜底相关搜索、原位相似新闻查找、双时间基准首页最热社会新闻及单篇新闻大模型流式问答
+    （统一参考文档集合契约，后端真实生效预留筛选参数并严格校检多篇扩展开关）。
+servers:
+  - url: http://127.0.0.1:8000
+    description: 本地演示与开发服务
+
+paths:
+  /api/v1/search:
+    get:
+      summary: 多模式新闻检索（关键词 / 通配符 / 语义）
+      description: |
+        支持切换检索模式与排序维度，返回统一结构的结果列表、防 XSS 安全高亮标题与 120–180 字动态摘要、
+        5–8 个去重相关搜索推荐词、边界提示信息及拼写校正建议。
+        - 最大查询长度：300 字符；
+        - 确定性二级决胜规则：相关度同分按 `published_ts DESC, doc_id DESC`；时间或热度同分按 `relevance_score DESC, doc_id DESC`；
+        - 单次检索最大翻页深度为前 1,000 条（`total` 仍返回真实命中总数；若末页跨越第 1,000 条边界则自动截断至第 1,000 条）；
+        - 响应耗时 `elapsed_ms` 按服务端收到请求至完成完整响应数据组装（含动态摘要与相关搜索）计；
+        - 四项扩展筛选参数（`source`、`date_from`/`date_to`、`category`、`social_only`）在后端轻量真实过滤生效，绝不静默忽略；其中 `date_from`/`date_to` 按东八区（`UTC+8`）包含起止当日全天的闭区间执行，若 `date_from > date_to` 返回 `400` (`INVALID_DATE_RANGE`)。
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: 用户查询文本（支持空格多词、全大写独立词 AND/OR/NOT、双引号短语、通配符 * 与 ?、自然语言）
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 300
+        - name: mode
+          in: query
+          required: false
+          description: 检索模式（keyword=自研倒排BM25F/VSM，wildcard=自研轮排+2-gram+跨边界校验，semantic=本地句向量余弦相似度）
+          schema:
+            type: string
+            enum: [keyword, wildcard, semantic]
+            default: keyword
+        - name: sort
+          in: query
+          required: false
+          description: 排序维度（relevance=相关度，time=发布时间倒序，hotness=五维自主热度）
+          schema:
+            type: string
+            enum: [relevance, time, hotness]
+            default: relevance
+        - name: scorer
+          in: query
+          required: false
+          description: 关键词模式评分器（默认 bm25f，可切换 vsm 作为经典向量空间基线对照）
+          schema:
+            type: string
+            enum: [bm25f, vsm]
+            default: bm25f
+        - name: page
+          in: query
+          required: false
+          description: 页码（从 1 开始，且 `(page - 1) * page_size < 1000`）
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: page_size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+        - name: source
+          in: query
+          required: false
+          description: 按来源站点编码过滤（逗号分隔：chinanews,thepaper,sina,cctv,netease，后端真实生效）
+          schema:
+            type: string
+        - name: date_from
+          in: query
+          required: false
+          description: 发布起始日期（YYYY-MM-DD，按东八区 UTC+8 包含当日 00:00:00+08:00 起算的闭区间，后端真实生效；晚于 date_to 时返回 400 INVALID_DATE_RANGE）
+          schema:
+            type: string
+            format: date
+        - name: date_to
+          in: query
+          required: false
+          description: 发布截止日期（YYYY-MM-DD，按东八区 UTC+8 包含当日 23:59:59+08:00 止算的闭区间，后端真实生效）
+          schema:
+            type: string
+            format: date
+        - name: category
+          in: query
+          required: false
+          description: 按归一化频道分类过滤（如 社会/国内/国际/财经/科技/文娱/体育/综合，后端真实生效）
+          schema:
+            type: string
+        - name: social_only
+          in: query
+          required: false
+          description: 是否仅返回社会新闻（后端真实生效）
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: 检索成功（纯停用词或零命中亦返回 200 及友好提示）
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+        "400":
+          description: 非法请求（如空查询、超 300 字符、纯通配符 * / ???、非法日期格式 INVALID_DATE_FORMAT、起始日期晚于截止日期 INVALID_DATE_RANGE 或超前 1,000 条翻页深度 PAGE_DEPTH_EXCEEDED）
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/suggest:
+    get:
+      summary: 查询自动补齐
+      description: 基于内存前缀树（Trie，冷启动由语料高频词与标题短语支撑，随索引刷新纳入有效历史查询）叠加轻量内存热词加权，返回最多 10 条建议。
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10
+            default: 8
+      responses:
+        "200":
+          description: 返回候选补齐列表
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [query, suggestions, elapsed_ms]
+                properties:
+                  query:
+                    type: string
+                  suggestions:
+                    type: array
+                    items:
+                      type: object
+                      required: [text, source]
+                      properties:
+                        text:
+                          type: string
+                        source:
+                          type: string
+                          enum: [corpus_term, title_phrase, history, memory_hot]
+                  elapsed_ms:
+                    type: number
+
+  /api/v1/hot-social:
+    get:
+      summary: 首页当前最热社会新闻榜单
+      description: |
+        基于五维自主热度模型与单遍事件聚类去重返回当前最热的社会新闻推荐列表（仅限原站明确归属社会/民生/法治等社会类频道直通判定，不对综合/要闻频道做分类补充）。
+        严格排除 `published_at_estimated = true`（采集时间兜底）的文章；支持联网 7 天与离线超 48 小时自动切换库内最新时间基准（不足 20 条放宽至 30 天）。
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 15
+      responses:
+        "200":
+          description: 首页热点社会新闻列表
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [updated_at, time_baseline_mode, time_baseline_at, window_days, items]
+                properties:
+                  updated_at:
+                    type: string
+                    format: date-time
+                  time_baseline_mode:
+                    type: string
+                    enum: [realtime, corpus_latest]
+                    description: realtime=系统当前时钟回溯，corpus_latest=距最新有效新闻超 48 小时自动切换为库内最新有效发布时间基准
+                  time_baseline_at:
+                    type: string
+                    format: date-time
+                  window_days:
+                    type: integer
+                    enum: [7, 30]
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/HotSocialItem"
+
+  /api/v1/articles/{doc_id}:
+    get:
+      summary: 获取单篇新闻详情
+      description: |
+        返回清洗后的完整新闻正文、元信息（含发布时间估算标记）、五维热度构成、快捷引导问题及当前大模型配置状态 `llm_configured`。
+        同时以非阻塞容错方式累加本地点击计数（写异常绝不影响正文读取）。
+      parameters:
+        - name: doc_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 新闻详情
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArticleDetail"
+        "404":
+          description: 新闻不存在
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/articles/{doc_id}/similar:
+    get:
+      summary: 查找单篇新闻的相似新闻
+      description: |
+        基于语义向量余弦相似度（0.80）与标题词项重叠度（0.20）混合评分，应用最低相似度阈值（默认 0.50）排除自身后返回 3–5 篇相似新闻；
+        分差在 0.05 以内时优先展示不同来源站点；若达标不足 3 篇则如实展示并附带 `notice`。
+      parameters:
+        - name: doc_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10
+            default: 5
+      responses:
+        "200":
+          description: 相似新闻列表（与检索结果共用统一新闻条目结构）
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [doc_id, min_similarity, items, elapsed_ms]
+                properties:
+                  doc_id:
+                    type: integer
+                  min_similarity:
+                    type: number
+                  notice:
+                    type: string
+                    nullable: true
+                    description: 当达标结果不足 3 篇时的友好提示（如“暂无更多高度相似报道”）
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SearchResultItem"
+                  elapsed_ms:
+                    type: number
+        "404":
+          description: 基准新闻不存在
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/qa/ask:
+    post:
+      summary: 大模型新闻问答（支持单篇问答与多篇扩展契约，SSE 流式响应）
+      description: |
+        统一按参考文档集合（`reference_doc_ids`）组织上下文。基础版默认开启单篇问答（`mode: "single"` 且 `reference_doc_ids` 长度为 1）；
+        若请求 `mode: "multi_rag"` 或传入多篇文档而系统配置 `ENABLE_MULTI_DOC_QA=false`，则显式返回 400 (`MULTI_RAG_DISABLED`)，绝不静默忽略。
+        正文超过 10,000 字时按自然段切分，保留首尾段并按问题相关度抽取高相关中段至上限内，通过 `meta` 事件告知前端；
+        多轮追问自动保留最近 8 轮有效历史：当请求提供已有 `session_id` 时以服务端保存的会话记录为唯一权威历史（忽略客户端同时传入的 `history`，并校验会话绑定文档一致），仅未提供 `session_id` 时回退采用客户端传入的 `history`；用户点击“停止生成”或调用报错/超时的未完成轮次不持久化、不纳入后续 8 轮有效上下文；
+        连接超时 10 秒、流式空闲超时 30 秒；本地问答计数采用非阻塞容错写入。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QARequest"
+      responses:
+        "200":
+          description: |
+            当 `stream=true`（默认）时返回 `text/event-stream`，事件顺序如下：
+            - `event: meta`：JSON `{session_id, references, context_truncated, context_notice}`
+            - `event: delta`：JSON `{content}`
+            - `event: done`：JSON `{answer, citations, ttft_ms, elapsed_ms}`
+            - `event: error`：JSON `{code, message}`（调用超时、中断或上游错误时的友好提示）
+            当 `stream=false` 时返回 JSON 对象 `QAResponse`。
+          content:
+            text/event-stream:
+              schema:
+                type: string
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QAResponse"
+        "400":
+          description: 参数非法、参考新闻不存在或多篇综合问答扩展开关未启用（`MULTI_RAG_DISABLED`）
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: 大模型服务未配置密钥（`LLM_NOT_CONFIGURED`）
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/status:
+    get:
+      summary: 系统语料、索引与运行历史状态概览
+      description: |
+        展示当前语料总数、验收底线达标状态、各来源站点数量与熔断状态、原始发布时间有效率、
+        当前热点时间基准、索引磁盘体积与压缩比、大模型配置状态以及最近不少于 10 次任务记录（区分全量采集、增量更新与索引重建）。
+      responses:
+        "200":
+          description: 系统状态概览
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemStatus"
+
+  /api/v1/admin/reload-index:
+    post:
+      summary: 本地管理接口：原子热重载最新索引快照（仅限本机回环地址）
+      description: |
+        供 `ir update` / `ir build-index` / `ir recompute-hotness` 产出独立新版本快照并原子切换 `CURRENT` 后，通知运行中的 Web 服务将内存检索快照原子切换至最新版本。
+        服务端严格校验来源客户端 IP，仅允许 `127.0.0.1` 或 `::1` 访问。
+      responses:
+        "200":
+          description: 快照原子切换成功
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [previous_version, current_version, total_docs]
+                properties:
+                  previous_version:
+                    type: string
+                    nullable: true
+                  current_version:
+                    type: string
+                  total_docs:
+                    type: integer
+        "403":
+          description: 非本机回环地址禁止访问
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    SearchResultItem:
+      type: object
+      required:
+        - doc_id
+        - title
+        - title_highlight
+        - snippet
+        - source_id
+        - source_name
+        - category
+        - is_social
+        - published_at
+        - published_at_estimated
+        - hotness_score
+        - relevance_score
+        - url
+      properties:
+        doc_id:
+          type: integer
+        title:
+          type: string
+          description: 清洗后的纯文本新闻标题
+        title_highlight:
+          type: string
+          description: 经严格 HTML 实体转义后注入安全 <mark> 高亮标签的标题片段
+        snippet:
+          type: string
+          description: 120–180 字动态正文摘要（经严格 HTML 实体转义后注入安全 <mark> 高亮；仅标题命中时回退为首段核心句）
+        source_id:
+          type: string
+          enum: [chinanews, thepaper, sina, cctv, netease]
+        source_name:
+          type: string
+        category:
+          type: string
+        is_social:
+          type: boolean
+        published_at:
+          type: string
+          format: date-time
+        published_at_estimated:
+          type: boolean
+          description: true 表示采用采集时间兜底，前端需标注“采集时间”
+        hotness_score:
+          type: number
+          description: 本系统五维自主综合热度分（0-100）
+        relevance_score:
+          type: number
+          description: 相关度或语义/综合相似度得分
+        url:
+          type: string
+          format: uri
+        cluster_source_count:
+          type: integer
+          default: 1
+          description: 同事件跨源报道站点数（1-5）
+        matched_terms:
+          type: array
+          items:
+            type: string
+
+    SearchResponse:
+      type: object
+      required:
+        - query
+        - mode
+        - sort
+        - total
+        - max_accessible
+        - page
+        - page_size
+        - elapsed_ms
+        - notices
+        - items
+        - related_queries
+      properties:
+        query:
+          type: string
+        mode:
+          type: string
+          enum: [keyword, wildcard, semantic]
+        sort:
+          type: string
+          enum: [relevance, time, hotness]
+        total:
+          type: integer
+          description: 真实有效命中总数（语义模式下为达到最低相似度阈值的 Top-200 内有效条数）
+        max_accessible:
+          type: integer
+          description: 可翻页访问的最大条数（min(total, 1000)）
+        page:
+          type: integer
+        page_size:
+          type: integer
+        elapsed_ms:
+          type: number
+          description: 服务端完整处理耗时（毫秒，含摘要生成与相关搜索）
+        notices:
+          type: array
+          description: 友好边界提示列表（如通配符展开超 200 词截断、纯停用词提示等）
+          items:
+            type: string
+        expanded_terms:
+          type: array
+          description: 通配符展开词项或查询有效分词结果
+          items:
+            type: string
+        did_you_mean:
+          type: array
+          description: 零命中时基于 2-gram + 编辑距离的拼写校正建议
+          items:
+            type: string
+        related_queries:
+          type: array
+          description: 去重且排除当前查询自身的 5–8 个相关搜索推荐词（PRF 主路径 + 语义近邻/热点两级兜底）
+          items:
+            type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SearchResultItem"
+
+    HotSocialItem:
+      type: object
+      required:
+        - rank
+        - doc_id
+        - title
+        - summary
+        - source_id
+        - source_name
+        - published_at
+        - hotness_score
+        - hotness_breakdown
+        - cluster_source_count
+        - cluster_doc_count
+      properties:
+        rank:
+          type: integer
+        doc_id:
+          type: integer
+        title:
+          type: string
+        summary:
+          type: string
+        source_id:
+          type: string
+        source_name:
+          type: string
+        published_at:
+          type: string
+          format: date-time
+        hotness_score:
+          type: number
+        hotness_breakdown:
+          $ref: "#/components/schemas/HotnessBreakdown"
+        cluster_source_count:
+          type: integer
+        cluster_doc_count:
+          type: integer
+
+    HotnessBreakdown:
+      type: object
+      required:
+        - cross_source
+        - freshness
+        - burstiness
+        - local_interaction
+        - raw_interaction_applied
+        - local_refresh_note
+      properties:
+        cross_source:
+          type: number
+          description: 跨源事件覆盖度分项（0-1）
+        freshness:
+          type: number
+          description: 时间新鲜度衰减分项（0-1，采集兜底时间已乘 0.3）
+        burstiness:
+          type: number
+          description: 标题核心词突发度分项（0-1）
+        raw_interaction:
+          type: number
+          nullable: true
+          description: 原站基础互动分站对数归一化分项（0-1，无公开数据时为 null 并按比例重分配权重）
+        local_interaction:
+          type: number
+          description: 本系统本地点击与问答交互分项（0-1）
+        raw_interaction_applied:
+          type: boolean
+          description: 原站基础互动分项是否参与了本次加权融合
+        local_refresh_note:
+          type: string
+          description: 向用户说明本地交互热度在下次热度重算或增量更新时刷新生效
+
+    ArticleDetail:
+      type: object
+      required:
+        - doc_id
+        - title
+        - body
+        - source_id
+        - source_name
+        - category
+        - is_social
+        - published_at
+        - published_at_estimated
+        - url
+        - hotness_score
+        - hotness_breakdown
+        - llm_configured
+        - quick_questions
+      properties:
+        doc_id:
+          type: integer
+        title:
+          type: string
+        body:
+          type: string
+        source_id:
+          type: string
+        source_name:
+          type: string
+        category:
+          type: string
+        is_social:
+          type: boolean
+        published_at:
+          type: string
+          format: date-time
+        published_at_estimated:
+          type: boolean
+        url:
+          type: string
+          format: uri
+        hotness_score:
+          type: number
+        hotness_breakdown:
+          $ref: "#/components/schemas/HotnessBreakdown"
+        cluster_source_count:
+          type: integer
+          default: 1
+        llm_configured:
+          type: boolean
+          description: 详情页首屏感知大模型配置是否就绪，false 时前端直接提示并禁用发送
+        quick_questions:
+          type: array
+          items:
+            type: string
+
+    QARequest:
+      type: object
+      required: [reference_doc_ids, question]
+      properties:
+        session_id:
+          type: string
+          nullable: true
+          description: 已有会话标识；传入时以服务端持久化的该会话历史为唯一权威上下文（忽略客户端 history），不传时创建新会话并可回退采用客户端 history
+        mode:
+          type: string
+          enum: [single, multi_rag]
+          default: single
+        reference_doc_ids:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: integer
+        question:
+          type: string
+          minLength: 1
+          maxLength: 500
+        history:
+          type: array
+          description: 仅在未提供 session_id 时作为回退使用的多轮追问历史消息（服务端自动截取保留最近 8 轮 / 16 条有效消息；提供 session_id 时以服务端记录为准）
+          items:
+            type: object
+            required: [role, content]
+            properties:
+              role:
+                type: string
+                enum: [user, assistant]
+              content:
+                type: string
+        stream:
+          type: boolean
+          default: true
+
+    QAResponse:
+      type: object
+      required: [session_id, answer, references, citations, context_truncated, elapsed_ms]
+      properties:
+        session_id:
+          type: string
+        answer:
+          type: string
+        references:
+          type: array
+          items:
+            type: object
+            required: [ref_index, doc_id, title, source_name, url]
+            properties:
+              ref_index:
+                type: integer
+              doc_id:
+                type: integer
+              title:
+                type: string
+              source_name:
+                type: string
+              url:
+                type: string
+        citations:
+          type: array
+          items:
+            type: integer
+        context_truncated:
+          type: boolean
+        context_notice:
+          type: string
+          nullable: true
+        elapsed_ms:
+          type: number
+
+    IngestionRunSummary:
+      type: object
+      required: [run_id, run_type, status, started_at, inserted_count, duplicate_count, failed_count]
+      properties:
+        run_id:
+          type: integer
+        run_type:
+          type: string
+          enum: [full_crawl, incremental, reindex]
+        status:
+          type: string
+          enum: [running, completed, partial, failed, skipped_locked]
+        started_at:
+          type: string
+        finished_at:
+          type: string
+          nullable: true
+        duration_sec:
+          type: number
+          nullable: true
+        fetched_count:
+          type: integer
+        inserted_count:
+          type: integer
+        duplicate_count:
+          type: integer
+        failed_count:
+          type: integer
+        index_version:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+
+    SystemStatus:
+      type: object
+      required:
+        - total_articles
+        - social_articles
+        - active_site_count
+        - site_counts
+        - published_time_valid_rate
+        - acceptance
+        - hotness_baseline
+        - active_index_version
+        - vocab_size
+        - index_disk_bytes
+        - index_compression_ratio
+        - llm_configured
+        - multi_rag_enabled
+        - last_crawl_run
+        - recent_runs
+      properties:
+        total_articles:
+          type: integer
+        social_articles:
+          type: integer
+        active_site_count:
+          type: integer
+          description: 当前有效收录篇数 > 0 的不同新闻站点数
+        site_counts:
+          type: array
+          items:
+            type: object
+            required: [source_id, source_name, count, last_crawled_at, last_status, consecutive_failures]
+            properties:
+              source_id:
+                type: string
+              source_name:
+                type: string
+              count:
+                type: integer
+              last_crawled_at:
+                type: string
+                nullable: true
+              last_status:
+                type: string
+                enum: [idle, ok, partial, circuit_open, failed]
+              consecutive_failures:
+                type: integer
+        published_time_valid_rate:
+          type: number
+          description: 原始网页成功解析发布时间（非采集时间兜底）的文章占比（0-1）
+        acceptance:
+          type: object
+          required: [meets_min_sites, meets_min_articles, meets_time_valid_rate, all_passed]
+          properties:
+            meets_min_sites:
+              type: boolean
+            meets_min_articles:
+              type: boolean
+            meets_time_valid_rate:
+              type: boolean
+            all_passed:
+              type: boolean
+        hotness_baseline:
+          type: object
+          required: [mode, baseline_at, window_days, updated_at]
+          properties:
+            mode:
+              type: string
+              enum: [realtime, corpus_latest]
+            baseline_at:
+              type: string
+              nullable: true
+            window_days:
+              type: integer
+            updated_at:
+              type: string
+              nullable: true
+        active_index_version:
+          type: string
+          nullable: true
+        vocab_size:
+          type: integer
+        index_disk_bytes:
+          type: integer
+        index_compression_ratio:
+          type: number
+        llm_configured:
+          type: boolean
+        multi_rag_enabled:
+          type: boolean
+        last_crawl_run:
+          $ref: "#/components/schemas/IngestionRunSummary"
+          nullable: true
+          description: 最近一次采集任务（full_crawl 或 incremental），不会被 reindex 覆盖
+        recent_runs:
+          type: array
+          description: 最近不少于 10 次任务记录（按 run_id 倒序，清晰区分 full_crawl / incremental / reindex）
+          items:
+            $ref: "#/components/schemas/IngestionRunSummary"
+
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string

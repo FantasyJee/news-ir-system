@@ -1,0 +1,1284 @@
+{
+  "generated_at": "2026-12-15T14:41:06+08:00",
+  "pool_stats": {
+    "total": 34,
+    "keyword": 10,
+    "wildcard": 12,
+    "semantic": 12,
+    "meets_minimum": true
+  },
+  "k": 5,
+  "ndcg_k": 10,
+  "evaluated_queries": 34,
+  "overall_precision_at_5": 0.9706,
+  "quality": {
+    "keyword": {
+      "bm25f": {
+        "evaluated_queries": 10,
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.5292,
+        "ndcg_at_k": 0.9972,
+        "precision_at_5": 1.0,
+        "recall_at_5": 0.5292,
+        "ndcg_at_10": 0.9972,
+        "map": 0.9899,
+        "mrr": 1.0,
+        "avg_latency_ms": 320.08
+      },
+      "vsm": {
+        "evaluated_queries": 10,
+        "precision_at_k": 0.52,
+        "recall_at_k": 0.2703,
+        "ndcg_at_k": 0.457,
+        "precision_at_5": 0.52,
+        "recall_at_5": 0.2703,
+        "ndcg_at_10": 0.457,
+        "map": 0.3104,
+        "mrr": 0.7333,
+        "avg_latency_ms": 64.909
+      }
+    },
+    "wildcard": {
+      "default": {
+        "evaluated_queries": 12,
+        "precision_at_k": 0.9667,
+        "recall_at_k": 0.515,
+        "ndcg_at_k": 0.9763,
+        "precision_at_5": 0.9667,
+        "recall_at_5": 0.515,
+        "ndcg_at_10": 0.9763,
+        "map": 0.9603,
+        "mrr": 0.9583,
+        "avg_latency_ms": 176.22
+      }
+    },
+    "semantic": {
+      "default": {
+        "evaluated_queries": 12,
+        "precision_at_k": 0.95,
+        "recall_at_k": 0.5696,
+        "ndcg_at_k": 0.9866,
+        "precision_at_5": 0.95,
+        "recall_at_5": 0.5696,
+        "ndcg_at_10": 0.9866,
+        "map": 0.9591,
+        "mrr": 1.0,
+        "avg_latency_ms": 1209.8775
+      }
+    }
+  },
+  "scorer_comparison": {
+    "bm25f": {
+      "evaluated_queries": 10,
+      "precision_at_k": 1.0,
+      "recall_at_k": 0.5292,
+      "ndcg_at_k": 0.9972,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.5292,
+      "ndcg_at_10": 0.9972,
+      "map": 0.9899,
+      "mrr": 1.0,
+      "avg_latency_ms": 320.08
+    },
+    "vsm": {
+      "evaluated_queries": 10,
+      "precision_at_k": 0.52,
+      "recall_at_k": 0.2703,
+      "ndcg_at_k": 0.457,
+      "precision_at_5": 0.52,
+      "recall_at_5": 0.2703,
+      "ndcg_at_10": 0.457,
+      "map": 0.3104,
+      "mrr": 0.7333,
+      "avg_latency_ms": 64.909
+    }
+  },
+  "details": [
+    {
+      "query": "人工智能大模型",
+      "mode": "keyword",
+      "scorer": "bm25f",
+      "returned": [
+        11718,
+        13002,
+        12701,
+        18787,
+        11587,
+        19359,
+        23735,
+        16591,
+        6897,
+        14046
+      ],
+      "precision": 1.0,
+      "recall": 0.5555555555555556,
+      "ap": 0.9765432098765433,
+      "ndcg": 0.9937947856332163,
+      "rr": 1.0,
+      "latency_ms": 592.97
+    },
+    {
+      "query": "人工智能大模型",
+      "mode": "keyword",
+      "scorer": "vsm",
+      "returned": [
+        5036,
+        1861,
+        580,
+        8331,
+        15935,
+        12701,
+        507,
+        1975,
+        28800,
+        29879
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "ap": 0.018518518518518517,
+      "ndcg": 0.08372491399919348,
+      "rr": 0.16666666666666666,
+      "latency_ms": 142.33
+    },
+    {
+      "query": "新能源汽车",
+      "mode": "keyword",
+      "scorer": "bm25f",
+      "returned": [
+        16400,
+        16905,
+        17344,
+        15064,
+        17040,
+        14773,
+        17235,
+        22733,
+        9309,
+        27208
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 114.19
+    },
+    {
+      "query": "新能源汽车",
+      "mode": "keyword",
+      "scorer": "vsm",
+      "returned": [
+        1805,
+        25947,
+        16400,
+        16905,
+        17040,
+        17344,
+        10473,
+        27208,
+        17235,
+        22702
+      ],
+      "precision": 0.6,
+      "recall": 0.3,
+      "ap": 0.3391666666666666,
+      "ndcg": 0.5040610795300535,
+      "rr": 0.3333333333333333,
+      "latency_ms": 37.63
+    },
+    {
+      "query": "国际油价",
+      "mode": "keyword",
+      "scorer": "bm25f",
+      "returned": [
+        18986,
+        19468,
+        19765,
+        20290,
+        20339,
+        20722,
+        20877,
+        19391,
+        20255,
+        18919
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 153.09
+    },
+    {
+      "query": "国际油价",
+      "mode": "keyword",
+      "scorer": "vsm",
+      "returned": [
+        19468,
+        20290,
+        20877,
+        18986,
+        18919,
+        20040,
+        20255,
+        20339,
+        19765,
+        20722
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 0.8521031746031745,
+      "ndcg": 0.9216017310213247,
+      "rr": 1.0,
+      "latency_ms": 86.9
+    },
+    {
+      "query": "降温天气",
+      "mode": "keyword",
+      "scorer": "bm25f",
+      "returned": [
+        15823,
+        22904,
+        1619,
+        30356,
+        5305,
+        14684,
+        14507,
+        26386,
+        28354,
+        22167
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 58.3
+    },
+    {
+      "query": "降温天气",
+      "mode": "keyword",
+      "scorer": "vsm",
+      "returned": [
+        685,
+        1809,
+        1619,
+        70,
+        26078,
+        747,
+        690,
+        1236,
+        5305,
+        1344
+      ],
+      "precision": 0.2,
+      "recall": 0.1,
+      "ap": 0.05555555555555556,
+      "ndcg": 0.17630010660342912,
+      "rr": 0.3333333333333333,
+      "latency_ms": 24.6
+    },
+    {
+      "query": "城市地铁",
+      "mode": "keyword",
+      "scorer": "bm25f",
+      "returned": [
+        26083,
+        22556,
+        18623,
+        22501,
+        27111,
+        18110,
+        26981,
+        15202,
+        15512,
+        30077
+      ],
+      "precision": 1.0,
+      "recall": 0.5555555555555556,
+      "ap": 0.9888888888888889,
+      "ndcg": 0.9971876401972103,
+      "rr": 1.0,
+      "latency_ms": 69.78
+    },
+    {
+      "query": "城市地铁",
+      "mode": "keyword",
+      "scorer": "vsm",
+      "returned": [
+        6274,
+        26981,
+        26894,
+        27111,
+        26083,
+        6691,
+        1546,
+        8840,
+        12249,
+        9771
+      ],
+      "precision": 0.6,
+      "recall": 0.3333333333333333,
+      "ap": 0.17777777777777778,
+      "ndcg": 0.3404538694014282,
+      "rr": 0.5,
+      "latency_ms": 62.28
+    },
+    {
+      "query": "教育医疗改革",
+      "mode": "keyword",
+      "scorer": "bm25f",
+      "returned": [
+        29480,
+        1913,
+        9383,
+        11559,
+        12966,
+        6443,
+        8886,
+        17118,
+        12851,
+        12189
+      ],
+      "precision": 1.0,
+      "recall": 0.625,
+      "ap": 0.9704861111111112,
+      "ndcg": 0.9918291064614979,
+      "rr": 1.0,
+      "latency_ms": 1835.26
+    },
+    {
+      "query": "教育医疗改革",
+      "mode": "keyword",
+      "scorer": "vsm",
+      "returned": [
+        12851,
+        4264,
+        428,
+        1874,
+        13256,
+        29706,
+        20671,
+        8886,
+        21412,
+        25995
+      ],
+      "precision": 0.2,
+      "recall": 0.125,
+      "ap": 0.125,
+      "ndcg": 0.2529427027676571,
+      "rr": 1.0,
+      "latency_ms": 79.71
+    },
+    {
+      "query": "体育赛事",
+      "mode": "keyword",
+      "scorer": "bm25f",
+      "returned": [
+        13839,
+        13838,
+        11623,
+        12369,
+        30482,
+        23840,
+        23011,
+        13605,
+        25077,
+        25906
+      ],
+      "precision": 1.0,
+      "recall": 0.5555555555555556,
+      "ap": 0.9626543209876544,
+      "ndcg": 0.9895948844467959,
+      "rr": 1.0,
+      "latency_ms": 35.16
+    },
+    {
+      "query": "体育赛事",
+      "mode": "keyword",
+      "scorer": "vsm",
+      "returned": [
+        13838,
+        12369,
+        13839,
+        11623,
+        6794,
+        30482,
+        4048,
+        764,
+        23840,
+        868
+      ],
+      "precision": 0.8,
+      "recall": 0.4444444444444444,
+      "ap": 0.6111111111111112,
+      "ndcg": 0.7565748376244515,
+      "rr": 1.0,
+      "latency_ms": 26.79
+    },
+    {
+      "query": "量子计算",
+      "mode": "keyword",
+      "scorer": "bm25f",
+      "returned": [
+        28201,
+        10869,
+        8148,
+        10792,
+        12395,
+        28563,
+        10840,
+        24901,
+        19576,
+        15037
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 90.98
+    },
+    {
+      "query": "量子计算",
+      "mode": "keyword",
+      "scorer": "vsm",
+      "returned": [
+        28201,
+        16964,
+        6532,
+        24901,
+        10792,
+        7281,
+        6816,
+        12395,
+        8592,
+        6648
+      ],
+      "precision": 0.6,
+      "recall": 0.3,
+      "ap": 0.26,
+      "ndcg": 0.46945447024602915,
+      "rr": 1.0,
+      "latency_ms": 32.55
+    },
+    {
+      "query": "志愿者服务",
+      "mode": "keyword",
+      "scorer": "bm25f",
+      "returned": [
+        27062,
+        27196,
+        20088,
+        19939,
+        22012,
+        24436,
+        20391,
+        26683,
+        25669,
+        3680
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 195.6
+    },
+    {
+      "query": "志愿者服务",
+      "mode": "keyword",
+      "scorer": "vsm",
+      "returned": [
+        22012,
+        20088,
+        24332,
+        27062,
+        24436,
+        1289,
+        24741,
+        979,
+        18842,
+        25239
+      ],
+      "precision": 0.8,
+      "recall": 0.4,
+      "ap": 0.355,
+      "ndcg": 0.5388856921828065,
+      "rr": 1.0,
+      "latency_ms": 117.14
+    },
+    {
+      "query": "冰雪旅游",
+      "mode": "keyword",
+      "scorer": "bm25f",
+      "returned": [
+        16861,
+        24781,
+        21806,
+        17338,
+        10604,
+        8080,
+        17287,
+        11091,
+        19817,
+        22160
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 55.47
+    },
+    {
+      "query": "冰雪旅游",
+      "mode": "keyword",
+      "scorer": "vsm",
+      "returned": [
+        10604,
+        2516,
+        2680,
+        2526,
+        16861,
+        24781,
+        19817,
+        17338,
+        15500,
+        20990
+      ],
+      "precision": 0.4,
+      "recall": 0.2,
+      "ap": 0.30964285714285716,
+      "ndcg": 0.5264282969545138,
+      "rr": 1.0,
+      "latency_ms": 39.16
+    },
+    {
+      "query": "大运*",
+      "mode": "wildcard",
+      "scorer": "default",
+      "returned": [
+        21511,
+        9998,
+        30085,
+        11983,
+        23722,
+        27280,
+        21082,
+        21518,
+        28623,
+        25848
+      ],
+      "precision": 0.8,
+      "recall": 0.5,
+      "ap": 0.7481150793650794,
+      "ndcg": 0.8165229378311882,
+      "rr": 0.5,
+      "latency_ms": 31.73
+    },
+    {
+      "query": "人工智能*",
+      "mode": "wildcard",
+      "scorer": "default",
+      "returned": [
+        7269,
+        15481,
+        29175,
+        2610,
+        7635,
+        6619,
+        18996,
+        11587,
+        24652,
+        16615
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 58.95
+    },
+    {
+      "query": "*大模型",
+      "mode": "wildcard",
+      "scorer": "default",
+      "returned": [
+        24211,
+        28800,
+        13002,
+        19669,
+        24387,
+        19359,
+        25409,
+        13586,
+        18787,
+        14834
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 1549.01
+    },
+    {
+      "query": "新能源*",
+      "mode": "wildcard",
+      "scorer": "default",
+      "returned": [
+        16400,
+        30175,
+        4633,
+        16905,
+        17040,
+        7674,
+        17344,
+        30178,
+        15064,
+        7216
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 38.11
+    },
+    {
+      "query": "高铁*",
+      "mode": "wildcard",
+      "scorer": "default",
+      "returned": [
+        18013,
+        9710,
+        9615,
+        9451,
+        28234,
+        12441,
+        7153,
+        15381,
+        9050,
+        17948
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 75.15
+    },
+    {
+      "query": "粮食*",
+      "mode": "wildcard",
+      "scorer": "default",
+      "returned": [
+        21879,
+        20843,
+        22157,
+        16018,
+        20735,
+        20751,
+        17084,
+        28992,
+        1953,
+        20836
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 49.94
+    },
+    {
+      "query": "冰雪*",
+      "mode": "wildcard",
+      "scorer": "default",
+      "returned": [
+        8754,
+        9508,
+        17432,
+        11091,
+        21381,
+        17258,
+        4263,
+        20990,
+        12323,
+        12308
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 29.85
+    },
+    {
+      "query": "*消费",
+      "mode": "wildcard",
+      "scorer": "default",
+      "returned": [
+        7926,
+        457,
+        29030,
+        27058,
+        28746,
+        10533,
+        21187,
+        30038,
+        26658,
+        20211
+      ],
+      "precision": 1.0,
+      "recall": 0.625,
+      "ap": 0.9415178571428571,
+      "ndcg": 0.9830168297915424,
+      "rr": 1.0,
+      "latency_ms": 126.41
+    },
+    {
+      "query": "体育*",
+      "mode": "wildcard",
+      "scorer": "default",
+      "returned": [
+        875,
+        14826,
+        7560,
+        11703,
+        23354,
+        26840,
+        27654,
+        9652,
+        17131,
+        24619
+      ],
+      "precision": 1.0,
+      "recall": 0.5555555555555556,
+      "ap": 1.0,
+      "ndcg": 1.0000000000000002,
+      "rr": 1.0,
+      "latency_ms": 55.98
+    },
+    {
+      "query": "油价*",
+      "mode": "wildcard",
+      "scorer": "default",
+      "returned": [
+        1116,
+        10469,
+        4793,
+        9907,
+        10596,
+        16438,
+        19391,
+        11602,
+        8254,
+        20346
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 25.54
+    },
+    {
+      "query": "*天气",
+      "mode": "wildcard",
+      "scorer": "default",
+      "returned": [
+        3684,
+        1831,
+        7032,
+        17919,
+        8595,
+        30841,
+        17704,
+        6845,
+        6259,
+        9923
+      ],
+      "precision": 0.8,
+      "recall": 0.5,
+      "ap": 0.8338789682539682,
+      "ndcg": 0.9165542635924873,
+      "rr": 1.0,
+      "latency_ms": 45.67
+    },
+    {
+      "query": "寒潮*",
+      "mode": "wildcard",
+      "scorer": "default",
+      "returned": [
+        23504,
+        18480,
+        18999,
+        19664,
+        14507,
+        12493,
+        13630,
+        19488,
+        19199,
+        20549
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 28.3
+    },
+    {
+      "query": "人工智能技术如何推动制造业升级",
+      "mode": "semantic",
+      "scorer": "default",
+      "returned": [
+        6742,
+        22269,
+        28929,
+        9655,
+        13588,
+        3123,
+        25645,
+        24817,
+        17951,
+        13147
+      ],
+      "precision": 1.0,
+      "recall": 0.7142857142857143,
+      "ap": 0.9571428571428572,
+      "ndcg": 0.987831635128004,
+      "rr": 1.0,
+      "latency_ms": 1815.93
+    },
+    {
+      "query": "新能源汽车市场销量变化",
+      "mode": "semantic",
+      "scorer": "default",
+      "returned": [
+        17040,
+        22702,
+        25153,
+        16905,
+        30691,
+        7164,
+        17344,
+        19092,
+        20598,
+        9724
+      ],
+      "precision": 0.8,
+      "recall": 0.4444444444444444,
+      "ap": 0.9282627865961199,
+      "ndcg": 0.9770153702993121,
+      "rr": 1.0,
+      "latency_ms": 875.27
+    },
+    {
+      "query": "原油价格走势分析",
+      "mode": "semantic",
+      "scorer": "default",
+      "returned": [
+        6986,
+        10021,
+        9905,
+        11602,
+        8741,
+        6951,
+        11443,
+        9907,
+        8254,
+        8336
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 1403.45
+    },
+    {
+      "query": "寒潮降温天气出行提醒",
+      "mode": "semantic",
+      "scorer": "default",
+      "returned": [
+        1029,
+        19488,
+        685,
+        14262,
+        19465,
+        20549,
+        19664,
+        19455,
+        18480,
+        14675
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 603.65
+    },
+    {
+      "query": "低空经济产业发展前景",
+      "mode": "semantic",
+      "scorer": "default",
+      "returned": [
+        19871,
+        26612,
+        22132,
+        12879,
+        9605,
+        27552,
+        26743,
+        5336,
+        29226,
+        23851
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 1105.53
+    },
+    {
+      "query": "教育领域改革措施",
+      "mode": "semantic",
+      "scorer": "default",
+      "returned": [
+        2092,
+        20506,
+        12179,
+        17446,
+        26761,
+        304,
+        16903,
+        18407,
+        4421,
+        21690
+      ],
+      "precision": 1.0,
+      "recall": 0.625,
+      "ap": 0.9472222222222222,
+      "ndcg": 0.9851514063429597,
+      "rr": 1.0,
+      "latency_ms": 1612.37
+    },
+    {
+      "query": "医疗改革改善就医体验",
+      "mode": "semantic",
+      "scorer": "default",
+      "returned": [
+        11559,
+        18267,
+        6443,
+        5750,
+        12966,
+        1913,
+        29485,
+        21831,
+        13006,
+        21610
+      ],
+      "precision": 1.0,
+      "recall": 0.5555555555555556,
+      "ap": 0.9765432098765433,
+      "ndcg": 0.9937947856332163,
+      "rr": 1.0,
+      "latency_ms": 1266.11
+    },
+    {
+      "query": "体育赛事开幕式举行",
+      "mode": "semantic",
+      "scorer": "default",
+      "returned": [
+        4823,
+        2545,
+        26219,
+        16398,
+        30282,
+        12780,
+        28524,
+        9473,
+        25461,
+        25972
+      ],
+      "precision": 0.8,
+      "recall": 0.5714285714285714,
+      "ap": 0.804421768707483,
+      "ndcg": 0.9268520089309744,
+      "rr": 1.0,
+      "latency_ms": 1729.89
+    },
+    {
+      "query": "量子计算研究最新进展",
+      "mode": "semantic",
+      "scorer": "default",
+      "returned": [
+        8592,
+        16964,
+        28201,
+        10869,
+        7470,
+        28563,
+        5366,
+        24901,
+        7583,
+        11371
+      ],
+      "precision": 0.8,
+      "recall": 0.8,
+      "ap": 0.9666666666666666,
+      "ndcg": 0.9896062251871525,
+      "rr": 1.0,
+      "latency_ms": 932.19
+    },
+    {
+      "query": "企业发布大模型新版本",
+      "mode": "semantic",
+      "scorer": "default",
+      "returned": [
+        28800,
+        19359,
+        13002,
+        10174,
+        9658,
+        11652,
+        10867,
+        11837,
+        8573,
+        10839
+      ],
+      "precision": 1.0,
+      "recall": 0.625,
+      "ap": 0.9293650793650793,
+      "ndcg": 0.9793656319464777,
+      "rr": 1.0,
+      "latency_ms": 1372.25
+    },
+    {
+      "query": "志愿者服务活动开展情况",
+      "mode": "semantic",
+      "scorer": "default",
+      "returned": [
+        5904,
+        20088,
+        10322,
+        10812,
+        2604,
+        25669,
+        6332,
+        3680,
+        18842,
+        7145
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 1269.19
+    },
+    {
+      "query": "冰雪旅游消费热潮",
+      "mode": "semantic",
+      "scorer": "default",
+      "returned": [
+        2840,
+        3028,
+        12358,
+        17338,
+        4268,
+        8308,
+        17287,
+        8541,
+        2680,
+        9365
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "latency_ms": 532.7
+    }
+  ],
+  "version": "v_20261210_132611",
+  "total_docs": 30811,
+  "first_pass": {
+    "keyword": {
+      "n": 10,
+      "p50_ms": 102.59,
+      "p95_ms": 1276.23,
+      "max_ms": 1835.26
+    },
+    "wildcard": {
+      "n": 12,
+      "p50_ms": 47.8,
+      "p95_ms": 766.58,
+      "max_ms": 1549.01
+    },
+    "semantic": {
+      "n": 12,
+      "p50_ms": 1267.65,
+      "p95_ms": 1768.61,
+      "max_ms": 1815.93
+    }
+  },
+  "repeat": [
+    {
+      "keyword_bm25f": {
+        "samples": 10,
+        "p50_ms": 60.77,
+        "p95_ms": 149.07,
+        "max_ms": 171.44
+      },
+      "keyword_vsm": {
+        "samples": 10,
+        "p50_ms": 51.39,
+        "p95_ms": 129.95,
+        "max_ms": 142.64
+      },
+      "sort_time": {
+        "samples": 10,
+        "p50_ms": 63.16,
+        "p95_ms": 154.78,
+        "max_ms": 174.12
+      },
+      "sort_hotness": {
+        "samples": 10,
+        "p50_ms": 59.6,
+        "p95_ms": 146.26,
+        "max_ms": 166.46
+      },
+      "wildcard": {
+        "samples": 10,
+        "p50_ms": 35.89,
+        "p95_ms": 885.75,
+        "max_ms": 1560.36
+      },
+      "semantic": {
+        "samples": 10,
+        "p50_ms": 1328.43,
+        "p95_ms": 1753.79,
+        "max_ms": 1812.09
+      },
+      "suggest": {
+        "samples": 5,
+        "p50_ms": 0.04,
+        "p95_ms": 0.19,
+        "max_ms": 0.21
+      },
+      "similar": {
+        "samples": 6,
+        "p50_ms": 48.59,
+        "p95_ms": 106.62,
+        "max_ms": 107.28
+      }
+    },
+    {
+      "keyword_bm25f": {
+        "samples": 10,
+        "p50_ms": 59.31,
+        "p95_ms": 142.57,
+        "max_ms": 160.81
+      },
+      "keyword_vsm": {
+        "samples": 10,
+        "p50_ms": 53.72,
+        "p95_ms": 129.46,
+        "max_ms": 144.37
+      },
+      "sort_time": {
+        "samples": 10,
+        "p50_ms": 59.96,
+        "p95_ms": 150.03,
+        "max_ms": 169.16
+      },
+      "sort_hotness": {
+        "samples": 10,
+        "p50_ms": 58.31,
+        "p95_ms": 1080.4,
+        "max_ms": 1864.07
+      },
+      "wildcard": {
+        "samples": 10,
+        "p50_ms": 32.79,
+        "p95_ms": 867.92,
+        "max_ms": 1528.39
+      },
+      "semantic": {
+        "samples": 10,
+        "p50_ms": 1296.64,
+        "p95_ms": 1709.33,
+        "max_ms": 1764.17
+      },
+      "suggest": {
+        "samples": 5,
+        "p50_ms": 0.04,
+        "p95_ms": 0.17,
+        "max_ms": 0.19
+      },
+      "similar": {
+        "samples": 6,
+        "p50_ms": 46.19,
+        "p95_ms": 50.98,
+        "max_ms": 51.02
+      }
+    },
+    {
+      "keyword_bm25f": {
+        "samples": 10,
+        "p50_ms": 57.67,
+        "p95_ms": 142.96,
+        "max_ms": 161.23
+      },
+      "keyword_vsm": {
+        "samples": 10,
+        "p50_ms": 51.97,
+        "p95_ms": 128.83,
+        "max_ms": 138.77
+      },
+      "sort_time": {
+        "samples": 10,
+        "p50_ms": 60.8,
+        "p95_ms": 1027.44,
+        "max_ms": 1725.37
+      },
+      "sort_hotness": {
+        "samples": 10,
+        "p50_ms": 58.58,
+        "p95_ms": 150.27,
+        "max_ms": 169.24
+      },
+      "wildcard": {
+        "samples": 10,
+        "p50_ms": 34.56,
+        "p95_ms": 867.41,
+        "max_ms": 1527.02
+      },
+      "semantic": {
+        "samples": 10,
+        "p50_ms": 1338.74,
+        "p95_ms": 1739.65,
+        "max_ms": 1806.06
+      },
+      "suggest": {
+        "samples": 5,
+        "p50_ms": 0.05,
+        "p95_ms": 0.19,
+        "max_ms": 0.22
+      },
+      "similar": {
+        "samples": 6,
+        "p50_ms": 47.83,
+        "p95_ms": 89.8,
+        "max_ms": 102.63
+      }
+    }
+  ]
+}

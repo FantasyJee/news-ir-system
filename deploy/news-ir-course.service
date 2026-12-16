@@ -1,0 +1,23 @@
+[Unit]
+Description=Course Chinese news search on 181
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/server/TY-storage88-data1/TY/course-news-ir-20261214/ir-master
+ExecStart=/usr/bin/python3 /home/server/TY-storage88-data1/TY/course-news-ir-20261214/management/service_runner.py
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=180
+KillMode=mixed
+Nice=10
+CPUQuota=200%
+MemoryMax=3G
+TasksMax=160
+Environment=PYTHONUNBUFFERED=1
+Environment=CUDA_VISIBLE_DEVICES=
+StandardOutput=append:/home/server/TY-storage88-data1/TY/course-news-ir-20261214/logs/server.log
+StandardError=append:/home/server/TY-storage88-data1/TY/course-news-ir-20261214/logs/server.log
+
+[Install]
+WantedBy=default.target

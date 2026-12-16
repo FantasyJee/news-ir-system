@@ -1,0 +1,23 @@
+[Unit]
+Description=Local Qwen server for the Chinese news course
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=/home/server/TY-storage88-data1/TY/course-news-ir-20261214/ir-master
+EnvironmentFile=/home/server/TY-storage88-data1/TY/course-news-ir-20261214/management/news-model.env
+ExecStart=/usr/bin/python3 /home/server/TY-storage88-data1/TY/course-news-ir-20261214/ir-master/deploy/model_server.py
+ExecStartPost=/usr/bin/python3 /home/server/TY-storage88-data1/TY/course-news-ir-20261214/ir-master/deploy/warmup.py
+TimeoutStartSec=40min
+Restart=on-failure
+RestartSec=45
+TimeoutStopSec=45
+KillMode=control-group
+UMask=0077
+Nice=5
+StandardOutput=append:/home/server/TY-storage88-data1/TY/course-news-ir-20261214/logs/model.log
+StandardError=append:/home/server/TY-storage88-data1/TY/course-news-ir-20261214/logs/model.log
+
+[Install]
+WantedBy=default.target
